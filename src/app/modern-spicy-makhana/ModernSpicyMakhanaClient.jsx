@@ -209,19 +209,19 @@ const customerReviews = [
     initial: "R",
     name: "Rohit Sharma",
     review:
-      "Incredibly balanced spice blend without any oily residue on fingers. Easily replaced fried namkeen for my evening chai breaks.",
+      "Just the right kick of Indian spices with zero greasy fingers at my work desk. Way lighter than regular namkeen with evening chai.",
   },
   {
     initial: "N",
     name: "Neha Verma",
     review:
-      "It is rare to find spiced makhana that tastes fresh and natural instead of artificial powder. Nirvana Nuts nailed the crunch.",
+      "Seasoning coats every lotus seed evenly instead of settling at the bottom of the bag. Actually tastes like real kitchen spices.",
   },
   {
     initial: "A",
     name: "Amit Patel",
     review:
-      "Resealable pouch keeps every batch crisp, and the spice punch stays consistent from first handful to the bottom of the pack.",
+      "Ordered a multi-pack after trying one pouch — crisp roast, lively masala notes, and doesn't feel heavy even after a full bowl.",
   },
 ];
 

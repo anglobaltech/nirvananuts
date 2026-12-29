@@ -243,7 +243,7 @@ const Footer = () => {
                 <MessageCircle size={16} strokeWidth={1.9} />
               </a>
               <a
-                href="tel:917782069184"
+                href="tel:7782069184"
                 aria-label="Call Nirvana Nuts"
                 className="w-9 h-9 rounded-full border border-[#F6BD35]/35 bg-[#4D1E0B]/80 text-[#FFF8EF] hover:bg-[#F6BD35] hover:text-[#2D1B16] hover:border-[#F6BD35] flex items-center justify-center transition-all duration-200"
               >
@@ -337,7 +337,7 @@ const Footer = () => {
                   <span className="w-8 h-8 rounded-lg bg-[#4E1E0B] border border-[#F6BD35]/25 text-[#F6BD35] flex items-center justify-center shrink-0 group-hover:bg-[#F6BD35] group-hover:text-[#2D1B16] group-hover:border-[#F6BD35] transition-colors">
                     <Phone size={15} strokeWidth={1.9} />
                   </span>
-                  <span>(+91) 778 206 9184</span>
+                  <span>7782069184</span>
                 </a>
               </li>
 

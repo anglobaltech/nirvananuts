@@ -334,10 +334,10 @@ export default function TermsAndConditions() {
                         Phone
                       </span>
                       <a
-                        href="tel:917782069184"
+                        href="tel:7782069184"
                         className="text-[13.5px] text-[#FFF8EF] hover:text-[#F6BD35] transition-colors"
                       >
-                        (+91) 778 206 9184
+                        7782069184
                       </a>
                     </div>
                   </div>

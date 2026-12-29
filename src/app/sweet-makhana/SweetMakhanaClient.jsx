@@ -209,19 +209,19 @@ const customerReviews = [
     initial: "V",
     name: "Vikram Joshi",
     review:
-      "Light, airy, and delicately caramelized without tasting overly sugary. Easily satisfies my post-dinner dessert craving guilt-free.",
+      "Lightly glazed caramel crunch that satisfies late-night dessert cravings without feeling sticky or overly sugary like mithai.",
   },
   {
     initial: "A",
     name: "Ankit Gupta",
     review:
-      "Super fresh and non-sticky even halfway through the pouch. Great healthy alternative to chocolate and fried evening snacks.",
+      "Not cloying at all — even my parents enjoy a bowl after dinner, and we also love tossing a handful over chilled yogurt.",
   },
   {
     initial: "K",
     name: "Kavya Nair",
     review:
-      "Perfect balance of warm sweetness and crisp crunch! Both my kids and parents finish every pouch within two days.",
+      "Picked up two pouches for family over the weekend and ended up reordering more. Stays wonderfully crisp when sealed properly.",
   },
 ];
 

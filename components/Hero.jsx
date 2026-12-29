@@ -162,70 +162,70 @@ const initialReviews = [
     name: "Shivam Sharma",
     location: "Delhi, India",
     rating: 5,
-    text: "Excellent customer service and top-notch products. Nirvana Nuts has become my go-to brand for healthy snacking.",
+    text: "Switched our evening tea-time snacks to Plain Classic Makhana last month. Big, well-puffed seeds and zero stale pieces at the bottom of the pack.",
   },
   {
     id: 2,
     name: "Soniya Verma",
     location: "Meerut, India",
     rating: 4,
-    text: "The Classic Salted Makhana were delicious and fresh. A little more discount on bulk orders would make it perfect.",
+    text: "Ordered four packs of Plain Classic for fasting — super crisp with sendha namak and ghee. Just wish the 500g pouches stayed in stock longer.",
   },
   {
     id: 3,
     name: "Sandeep Singh",
     location: "Ghaziabad, India",
     rating: 5,
-    text: "Nirvana Nuts is the best! I buy their makhana regularly and the quality is always top-notch — very delicious.",
+    text: "We source 20kg ENTC whey bags regularly for our supplement unit. Consistent batch quality, clean mixability, and prompt pan-India dispatch.",
   },
   {
     id: 4,
     name: "Priya Mehta",
     location: "Noida, India",
     rating: 5,
-    text: "Fusion Spicy makhana were fresh and crunchy. Nirvana Nuts never disappoints!",
+    text: "Fusion Spicy hits the exact right smoky spice balance without leaving oily marks on your fingers during office work.",
   },
   {
     id: 5,
     name: "Arjun Malhotra",
     location: "Bengaluru, India",
     rating: 5,
-    text: "The Modern Spicy Makhana were perfectly crunchy and fresh. Nirvana Nuts is my trusted brand for healthy office snacks.",
+    text: "Modern Spicy Makhana is a regular in our pantry now. Crisp crunch, real roasted spice aroma, and noticeably lighter than fried namkeen.",
   },
   {
     id: 6,
     name: "Neha Kapoor",
     location: "Pune, India",
     rating: 4,
-    text: "I loved the Sweet Gourmet Makhana. Great flavors and guilt-free snacking — will definitely order again!",
+    text: "Tried Sweet Gourmet Makhana for my kids' tiffin and post-dinner sweet cravings. Mild caramel-jaggery warmth without feeling overly sugary.",
   },
   {
     id: 7,
     name: "Rohit Agarwal",
     location: "Jaipur, India",
     rating: 5,
-    text: "Premium makhana with amazing taste and quality. Nirvana Nuts delivers farm-fresh products every single time.",
+    text: "Packaging arrives tightly sealed and the makhana size is visibly jumbo compared to local market packets. Delivery to Jaipur took barely three days.",
   },
   {
     id: 8,
     name: "Meera Joshi",
     location: "Chennai, India",
     rating: 5,
-    text: "The makhana was light, crunchy, and delicious. Perfect for evening snacks and family get-togethers.",
+    text: "Light, crunchy, and great for family get-togethers. Even elders at home prefer Sweet Gourmet and Plain Classic over heavy festive sweets.",
   },
   {
     id: 9,
     name: "Karan Singh",
     location: "Hyderabad, India",
     rating: 4,
-    text: "Fusion Spicy Makhana were fresh and packed with flavor. Nirvana Nuts is reliable for premium quality healthy snacks.",
+    text: "Clean heat and crisp texture on Fusion Spicy Makhana. Adding a 4-flavour combo box option would make gifting even easier.",
   },
   {
     id: 10,
     name: "Ananya Desai",
     location: "Ahmedabad, India",
     rating: 5,
-    text: "I ordered Classic Salted makhana and they were simply amazing. Healthy, tasty, and delivered on time — highly recommended!",
+    text: "Bought Plain Classic and Modern Spicy together — fresh roast, honest ingredients, and genuinely filling between meals.",
   },
 ];
 
@@ -421,11 +421,11 @@ const Hero = () => {
               className="relative w-full shrink-0 xl:h-[505px] 2xl:h-[540px] overflow-hidden"
               style={{
                 background:
-                  "linear-gradient(100deg, #164402 0%, #215704 34%, #1a4902 66%, #174401 100%)",
+                  "linear-gradient(100deg, #2B1209 0%, #441C0E 36%, #33140A 70%, #240D06 100%)",
               }}
             >
-              <div className="px-4 pt-3.5 min-[520px]:px-6 min-[520px]:pt-5 xl:hidden">
-                <div className="relative w-full aspect-[16/9] max-w-[560px] mx-auto rounded-[18px] overflow-hidden border border-[#F6BD35]/30 shadow-[0_14px_32px_rgba(10,32,2,0.34)] bg-[#143B02]">
+              <div className="hidden md:block px-4 pt-3.5 min-[520px]:px-6 min-[520px]:pt-5 xl:hidden">
+                <div className="relative w-full aspect-[16/9] max-w-[560px] mx-auto rounded-[18px] overflow-hidden border border-[#F6BD35]/30 shadow-[0_14px_32px_rgba(24,8,2,0.34)] bg-[#2D140B]">
                   <Image
                     src="/modern-savory-makhana-home.webp"
                     alt="Nirvana Nuts Modern Spicy Makhana pouch and spiced fox nuts bowl"
@@ -438,10 +438,10 @@ const Hero = () => {
                     className="absolute inset-x-0 bottom-0 h-12 pointer-events-none"
                     style={{
                       background:
-                        "linear-gradient(180deg, rgba(20,59,2,0) 0%, rgba(12,36,2,0.36) 100%)",
+                        "linear-gradient(180deg, rgba(45,20,11,0) 0%, rgba(28,11,5,0.36) 100%)",
                     }}
                   />
-                  <div className="absolute top-2.5 left-2.5 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#102E03]/80 backdrop-blur-md border border-[#F6BD35]/40 text-[10px] font-semibold text-[#FFF8EF] tracking-wide shadow-sm">
+                  <div className="absolute top-2.5 left-2.5 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#2D1B16]/80 backdrop-blur-md border border-[#F6BD35]/40 text-[10px] font-semibold text-[#FFF8EF] tracking-wide shadow-sm">
                     <span className="w-1.5 h-1.5 rounded-full bg-[#F6BD35]" />
                     Artisan Spice Roast
                   </div>
@@ -449,43 +449,33 @@ const Hero = () => {
               </div>
 
               <div
-                className="hidden xl:block absolute left-0 top-0 bottom-0 aspect-[12/5] z-0 pointer-events-none"
+                className="hidden xl:block absolute right-0 top-0 bottom-0 aspect-[2/1] z-0 pointer-events-none"
                 style={{
                   WebkitMaskImage:
-                    "linear-gradient(90deg, #000 0%, #000 14%, transparent 20.5%)",
+                    "linear-gradient(90deg, transparent 0%, rgba(0,0,0,0.45) 14%, #000 26%, #000 100%)",
                   maskImage:
-                    "linear-gradient(90deg, #000 0%, #000 14%, transparent 20.5%)",
+                    "linear-gradient(90deg, transparent 0%, rgba(0,0,0,0.45) 14%, #000 26%, #000 100%)",
                 }}
               >
                 <Image
-                  src="/hero-page-banner4.png"
-                  alt=""
-                  aria-hidden="true"
+                  src="/modern-savory-makhana-home.webp"
+                  alt="Nirvana Nuts Modern Spicy Makhana pouch and spiced fox nuts bowl"
                   fill
                   sizes="85vw"
-                  className="object-cover object-center brightness-[1.2] contrast-[1.03]"
+                  className="object-cover object-right"
                 />
               </div>
 
               <div
-                className="hidden xl:block absolute right-0 top-0 bottom-0 aspect-[12/5] z-0 pointer-events-none"
+                aria-hidden="true"
+                className="hidden xl:block absolute inset-y-0 left-0 w-[56%] pointer-events-none z-0"
                 style={{
-                  WebkitMaskImage:
-                    "linear-gradient(90deg, transparent 0%, transparent 18.5%, #000 25%, #000 100%)",
-                  maskImage:
-                    "linear-gradient(90deg, transparent 0%, transparent 18.5%, #000 25%, #000 100%)",
+                  background:
+                    "linear-gradient(90deg, #2B1209 0%, #3A180C 64%, rgba(58,24,12,0.55) 84%, transparent 100%)",
                 }}
-              >
-                <Image
-                  src="/hero-page-banner4.png"
-                  alt="Nirvana Nuts Modern Spicy Makhana pouch and spiced fox nuts in lotus pond setting"
-                  fill
-                  sizes="85vw"
-                  className="object-cover object-center"
-                />
-              </div>
+              />
 
-              <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 pt-4 pb-16 min-[520px]:pt-5 min-[520px]:pb-16 xl:py-0 xl:h-full flex items-center">
+              <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 pt-7 pb-16 sm:pt-8 md:pt-5 md:pb-16 xl:py-0 xl:h-full flex items-center">
                 <div className="w-full max-w-[560px] mx-auto xl:mx-0 xl:max-w-[555px] 2xl:max-w-[605px]">
                   <div className="inline-flex items-center gap-2.5 mb-2 min-[520px]:mb-3">
                     <span className="w-7 min-[520px]:w-8 h-[3px] rounded-full bg-[#F6BD35]" />
@@ -494,7 +484,7 @@ const Hero = () => {
                     </span>
                   </div>
 
-                  <h2 className="font-serif font-bold text-[25px] min-[400px]:text-[28px] min-[540px]:text-[35px] lg:text-[40px] xl:text-[48px] 2xl:text-[54px] text-[#FFFFFF] leading-[1.1] tracking-tight drop-shadow-[0_2px_10px_rgba(10,32,2,0.45)]">
+                  <h2 className="font-serif font-bold text-[25px] min-[400px]:text-[28px] min-[540px]:text-[35px] lg:text-[40px] xl:text-[48px] 2xl:text-[54px] text-[#FFFFFF] leading-[1.1] tracking-tight drop-shadow-[0_2px_10px_rgba(24,8,2,0.45)]">
                     Bold Indian Spices,
                     <br />
                     Slow-Roasted for
@@ -950,7 +940,7 @@ const Hero = () => {
         }}
       >
         <div className="relative w-full xl:h-[505px] 2xl:h-[540px]">
-          <div className="px-4 pt-5 min-[520px]:px-6 xl:hidden">
+          <div className="hidden md:block px-4 pt-5 min-[520px]:px-6 xl:hidden">
             <div className="relative w-full aspect-[16/9] max-w-[560px] mx-auto rounded-[18px] overflow-hidden border border-[#F6BD35]/30 shadow-[0_14px_32px_rgba(20,6,1,0.34)] bg-[#481803]">
               <Image
                 src={
@@ -986,7 +976,7 @@ const Hero = () => {
             />
           </div>
 
-          <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 pt-4 pb-8 sm:pt-5 sm:pb-10 xl:py-0 xl:h-full flex items-center">
+          <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 pt-8 pb-9 sm:pt-9 sm:pb-10 md:pt-5 md:pb-10 xl:py-0 xl:h-full flex items-center">
             <div className="w-full xl:max-w-[485px] 2xl:max-w-[540px]">
               <span className="inline-flex items-center gap-2 text-[#F6BD35] font-semibold uppercase tracking-[0.2em] text-[11px] sm:text-[12px] mb-2">
                 <span className="w-1.5 h-1.5 rounded-full bg-[#F6BD35]" />
@@ -1477,12 +1467,6 @@ const Hero = () => {
                         {feat.label}
                       </span>
                     </div>
-
-                    {isActive && (
-                      <span className="w-7 h-7 rounded-full bg-[#FFFFFF]/20 flex items-center justify-center shrink-0">
-                        <ArrowRight size={14} className="text-[#FFFFFF]" />
-                      </span>
-                    )}
                   </button>
                 );
               })}

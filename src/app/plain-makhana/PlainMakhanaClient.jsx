@@ -209,19 +209,19 @@ const customerReviews = [
     initial: "V",
     name: "Vishal Prajapati",
     review:
-      "Very fresh and crunchy makhana. Perfect for evening snacks — the seed size and roast quality are clearly top-notch.",
+      "Super fresh and crisp makhana. You can tell immediately from the uniform jumbo seed size and clean slow roast.",
   },
   {
     initial: "V",
     name: "Varsha",
     review:
-      "I switched from fried chips to Nirvana Nuts plain makhana and this is the cleanest, tastiest quality I have tried.",
+      "Used it both for Navratri vrat kheer and lightly toasted evening bowls with rock salt — holds crunch far better than loose market packs.",
   },
   {
     initial: "H",
     name: "Harsh Sharma",
     review:
-      "Resealable packaging keeps every handful crispy, and batch consistency is reliable for my daily fitness diet.",
+      "Zero broken crumbs at the bottom and stays crunchy for days after opening if you zip the pouch shut properly.",
   },
 ];
 

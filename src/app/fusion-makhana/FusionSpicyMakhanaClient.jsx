@@ -209,19 +209,19 @@ const customerReviews = [
     initial: "R",
     name: "Ravi Gupta",
     review:
-      "Amazing fusion flavor layers with super airy crunch. Easily replaced spicy fried nachos and chips during weekend movie nights.",
+      "Smoky paprika and cracked black pepper punch over ultra-light roasted fox nuts — ideal for movie nights instead of fried chips.",
   },
   {
     initial: "S",
     name: "Soniya Sharma",
     review:
-      "Fusion Spicy Makhana tastes genuinely bold and artisanal without grease on your fingers. Seasoning balance is spot on.",
+      "Bold herb-and-chili flavour without any artificial powder aftertaste or oily hands. Definitely the punchiest crunch in the lineup.",
   },
   {
     initial: "A",
     name: "Aditya Mittal",
     review:
-      "Loved the freshness and clean spice kick! Resealable pack stays crisp on my office desk all week long.",
+      "Keeps a lively spicy finish on every bite. Kept a pouch at office for 4 PM hunger and it disappeared in two days.",
   },
 ];
 

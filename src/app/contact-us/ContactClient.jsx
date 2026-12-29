@@ -65,7 +65,7 @@ const connectChannels = [
     icon: MessageCircle,
   },
   {
-    href: "tel:917782069184",
+    href: "tel:7782069184",
     label: "Call Nirvana Nuts",
     external: false,
     icon: Phone,
@@ -549,13 +549,13 @@ const ContactClient = () => {
                 <ul className="space-y-5 text-[13px] sm:text-[13.5px] text-[#F6EBDD]">
                   <li>
                     <a
-                      href="tel:+917782069184"
+                      href="tel:7782069184"
                       className="group flex items-center gap-3.5 hover:text-[#F6BD35] transition-colors"
                     >
                       <span className="w-10 h-10 rounded-full bg-[#FFFFFF]/12 border border-[#F6BD35]/30 text-[#F6BD35] flex items-center justify-center shrink-0 group-hover:bg-[#F6BD35] group-hover:text-[#2D1B16] transition-colors">
                         <Phone size={16} strokeWidth={1.9} />
                       </span>
-                      <span className="font-medium tracking-wide">+91 778 206 9184</span>
+                      <span className="font-medium tracking-wide">7782069184</span>
                     </a>
                   </li>
 
