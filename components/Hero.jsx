@@ -424,7 +424,7 @@ const Hero = () => {
                   "linear-gradient(100deg, #2B1209 0%, #441C0E 36%, #33140A 70%, #240D06 100%)",
               }}
             >
-              <div className="hidden md:block px-4 pt-3.5 min-[520px]:px-6 min-[520px]:pt-5 xl:hidden">
+              <div className="hidden lg:block px-4 pt-3.5 min-[520px]:px-6 min-[520px]:pt-5 xl:hidden">
                 <div className="relative w-full aspect-[16/9] max-w-[560px] mx-auto rounded-[18px] overflow-hidden border border-[#F6BD35]/30 shadow-[0_14px_32px_rgba(24,8,2,0.34)] bg-[#2D140B]">
                   <Image
                     src="/modern-savory-makhana-home.webp"
@@ -475,7 +475,7 @@ const Hero = () => {
                 }}
               />
 
-              <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 pt-7 pb-16 sm:pt-8 md:pt-5 md:pb-16 xl:py-0 xl:h-full flex items-center">
+              <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 pt-7 pb-16 lg:pt-5 lg:pb-16 xl:py-0 xl:h-full flex items-center">
                 <div className="w-full max-w-[560px] mx-auto xl:mx-0 xl:max-w-[555px] 2xl:max-w-[605px]">
                   <div className="inline-flex items-center gap-2.5 mb-2 min-[520px]:mb-3">
                     <span className="w-7 min-[520px]:w-8 h-[3px] rounded-full bg-[#F6BD35]" />
@@ -940,7 +940,7 @@ const Hero = () => {
         }}
       >
         <div className="relative w-full xl:h-[505px] 2xl:h-[540px]">
-          <div className="hidden md:block px-4 pt-5 min-[520px]:px-6 xl:hidden">
+          <div className="hidden lg:block px-4 pt-5 min-[520px]:px-6 xl:hidden">
             <div className="relative w-full aspect-[16/9] max-w-[560px] mx-auto rounded-[18px] overflow-hidden border border-[#F6BD35]/30 shadow-[0_14px_32px_rgba(20,6,1,0.34)] bg-[#481803]">
               <Image
                 src={
@@ -976,7 +976,7 @@ const Hero = () => {
             />
           </div>
 
-          <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 pt-8 pb-9 sm:pt-9 sm:pb-10 md:pt-5 md:pb-10 xl:py-0 xl:h-full flex items-center">
+          <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 pt-8 pb-9 lg:pt-5 lg:pb-10 xl:py-0 xl:h-full flex items-center">
             <div className="w-full xl:max-w-[485px] 2xl:max-w-[540px]">
               <span className="inline-flex items-center gap-2 text-[#F6BD35] font-semibold uppercase tracking-[0.2em] text-[11px] sm:text-[12px] mb-2">
                 <span className="w-1.5 h-1.5 rounded-full bg-[#F6BD35]" />

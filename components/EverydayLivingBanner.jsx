@@ -33,7 +33,7 @@ export default function EverydayLivingBanner({
       }}
     >
       <div className="relative w-full h-full xl:h-[505px] 2xl:h-[540px]">
-        <div className="hidden md:block px-4 pt-3.5 min-[520px]:px-6 min-[520px]:pt-5 xl:hidden">
+        <div className="hidden lg:block px-4 pt-3.5 min-[520px]:px-6 min-[520px]:pt-5 xl:hidden">
           <div className="relative w-full aspect-[16/9] max-w-[560px] mx-auto rounded-[18px] overflow-hidden border border-[#F6BD35]/30 shadow-[0_14px_32px_rgba(18,6,1,0.34)] bg-[#481503]">
             <Image
               src="/plain-classic-makhana-home.webp"
@@ -136,7 +136,7 @@ export default function EverydayLivingBanner({
         </div>
 
         <div
-          className={`relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 pt-7 sm:pt-8 md:pt-5 xl:py-0 xl:h-full flex items-center ${
+          className={`relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 pt-7 lg:pt-5 xl:py-0 xl:h-full flex items-center ${
             inSlider ? "pb-16 min-[520px]:pb-16" : "pb-9 sm:pb-10"
           }`}
         >
