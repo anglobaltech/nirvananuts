@@ -1,31 +1,33 @@
-"use client"
+"use client";
 
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import AOS from "aos";
 import "aos/dist/aos.css";
 import {
-  Leaf,
-  ShieldCheck,
-  HeartPulse,
-  Dumbbell,
-  ChevronDown,
-  Star,
-  Heart,
-  Gift,
-  ShoppingBag,
   ArrowRight,
+  Check,
+  CheckCircle2,
+  Flame,
+  FlaskConicalOff,
+  Gift,
+  Heart,
+  Leaf,
   Minus,
+  Package,
   Plus,
-  HelpCircle
+  ShieldCheck,
+  ShoppingCart,
+  Star,
+  Truck,
+  Wheat,
+  Zap,
 } from "lucide-react";
 import {
   collection,
   getDocs,
-  doc,
-  getDoc,
-  setDoc
 } from "firebase/firestore";
 
 import {
@@ -33,46 +35,275 @@ import {
   removeFromWishlist,
   subscribeWishlist,
 } from "@/customerService/wishlistService";
+import { addItemToCart } from "@/customerService/cartService";
 import { auth, db } from "@/lib/firebase";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 
-// const images = [
-//     "/plain-makhana-nirvana-nuts.avif",
-//     "/image-quality-02.png",
-//     "/image-quality-01.avif",
-// ];
+const DEFAULT_PLAIN_IMAGES = [
+  "/makhana-product-image/plain classic makhana 1st image.webp",
+  "/makhana-product-image/plain classic makhana  2nd image.webp",
+  "/makhana-product-image/plain classic makhana 3rd image.png",
+  "/makhana-product-image/plain classic makhana  4th image.webp",
+];
 
-const faqs = [
+const buyBoxTrustTiles = [
+  { icon: Leaf, label: "100% Natural" },
+  { icon: FlaskConicalOff, label: "Zero Preservatives" },
+  { icon: Wheat, label: "High in Protein" },
+  { icon: Heart, label: "Rich in Fiber" },
+  { icon: Flame, label: "Roasted, Not Fried" },
+];
+
+const productDetailTabs = [
   {
-    question: "What is plain makhana?",
-    answer: "Plain makhana, also known as fox nuts, is a natural roasted snack made from lotus seeds. It is a healthy alternative to fried snacks and is widely consumed in India.",
+    id: "description",
+    label: "Product Description",
+    heading: "About Plain Classic Makhana",
+    body: "Nirvana Nuts Plain Classic Makhana is crafted from premium jumbo-grade lotus seeds (Euryale ferox), sustainably harvested from trusted farms across Bihar and Mithila.",
+    secondaryNote:
+      "Every lot is slow-roasted under precision heat without a drop of palm oil to preserve natural minerals and deliver an airy, delicate crunch — ideal for daily snacking, office breaks, fitness routines, and fasting days.",
+    facts: [
+      { label: "Seed Grade", value: "Jumbo Handpicked" },
+      { label: "Roasting", value: "Slow Oil-Free" },
+      { label: "Best Enjoyed", value: "Everyday & Vrat" },
+      { label: "Texture", value: "Airy & Crisp" },
+    ],
+    highlights: [
+      "100% Natural & Pure",
+      "Guilt-Free, Light Crunch",
+      "Rich in Protein & Fiber",
+      "Low in Fat & Calories",
+      "Zero Artificial Additives",
+    ],
   },
   {
-    question: "Is makhana healthy?",
-    answer: "Yes, makhana is a super healthy snack rich in protein, fiber, and antioxidants. It is low in calories, gluten-free, and ideal for weight loss and daily snacking.",
+    id: "nutrition",
+    label: "Nutritional Information",
+    heading: "Nutritional Profile (Per 100g)",
+    body: "Naturally balanced macronutrients slow-roasted without frying — delivering sustained plant protein, prebiotic fiber, and clean glycogen fuel without refined-oil heaviness.",
+    secondaryNote:
+      "Rich in dietary magnesium, potassium, and protective kaempferol antioxidants, Plain Classic Makhana supports heart wellness, balanced energy, and comfortable digestion throughout the day.",
+    facts: [
+      { label: "Energy", value: "347 kcal" },
+      { label: "Protein", value: "9.7 g" },
+      { label: "Carbohydrates", value: "76.9 g" },
+      { label: "Total Fat", value: "0.1 g" },
+    ],
+    highlights: [
+      "Zero Trans Fats",
+      "Naturally Low Sodium",
+      "Rich in Magnesium & Iron",
+      "Sustained Daily Energy",
+      "Cholesterol-Free Snack",
+    ],
   },
   {
-    question: "Where to buy makhana online in India?",
-    answer: "You can buy premium quality makhana online in India from Nirvana Nuts. We offer fresh fox nuts with fast delivery and top-grade quality.",
+    id: "ingredients",
+    label: "Ingredients",
+    heading: "Pure & Honest Ingredients",
+    body: "Crafted exclusively from 100% whole white fox nuts (Euryale ferox). Zero hidden starches, zero hydrogenated oils, zero refined sugar, and zero MSG.",
+    secondaryNote:
+      "Because nothing artificial touches our classic batch, you enjoy pure natural taste straight out of the pouch — or lightly tossed at home with ghee, rock salt, or spices to suit your mood.",
+    facts: [
+      { label: "Main Ingredient", value: "100% Fox Nuts" },
+      { label: "Added Oils", value: "Zero Palm Oil" },
+      { label: "Dietary Profile", value: "Gluten & Nut Free" },
+      { label: "Preservatives", value: "Zero Added" },
+    ],
+    highlights: [
+      "Single-Origin Lotus Seeds",
+      "Zero Palm Oil",
+      "Gluten-Free & Vegan",
+      "Vrat & Fasting Friendly",
+      "Safe for All Age Groups",
+    ],
+  },
+  {
+    id: "storage",
+    label: "Storage & Shelf Life",
+    heading: "Freshness, Storage & Packaging",
+    body: "Every batch is graded and conditioned below 5% moisture before being packed into airtight, multi-layer high-barrier pouches that seal out humidity.",
+    secondaryNote:
+      "Reseal firmly after each serving and store in a cool, dry cupboard away from direct sunlight to preserve peak crispness for up to 12 months. Commercial 20kg sacks are also dispatched nationwide.",
+    facts: [
+      { label: "Pack Sizes", value: "100g – 500g" },
+      { label: "Moisture", value: "< 5% Crisp Lock" },
+      { label: "Shelf Life", value: "12 Months" },
+      { label: "Storage", value: "Cool & Dry" },
+    ],
+    highlights: [
+      "High-Barrier Pouch Lock",
+      "Fresh Batch Grading",
+      "Bulk 20kg Sacks Ready",
+      "Pan-India Dispatch",
+      "Resealable Fresh Zip",
+    ],
   },
 ];
 
+const featureHighlights = [
+  {
+    icon: Leaf,
+    tag: "Direct Sourcing",
+    title: "100% Natural Makhana",
+    desc: "Pure jumbo fox nuts harvested cleanly from lotus ponds and roasted with zero chemicals or artificial preservatives.",
+    footerLabel: "Zero Additives",
+  },
+  {
+    icon: ShieldCheck,
+    tag: "Quality Control",
+    title: "Hygienic & Lab Sorted",
+    desc: "Multi-stage cleaning, optical size-grading, and moisture-controlled packaging ensure uniform crunch in every handful.",
+    footerLabel: "Export-Grade QC",
+  },
+  {
+    icon: Heart,
+    tag: "Clean Fuel",
+    title: "Mindful Superfood",
+    desc: "Naturally rich in plant protein, dietary fiber, and magnesium while staying low in calories for fitness and fasting.",
+    footerLabel: "Vrat & Gym Ready",
+  },
+  {
+    icon: Package,
+    tag: "Retail & B2B",
+    title: "Flexible Pack Sizes",
+    desc: "Available in resealable 100g, 200g, 250g, and 500g retail pouches alongside wholesale 20kg supply across India.",
+    footerLabel: "Pan-India Delivery",
+  },
+];
+
+const relatedFlavors = [
+  {
+    name: "Plain Classic Makhana",
+    desc: "Slow-roasted natural fox nuts crafted for light everyday crunch.",
+    img: "/makhana-product-image/plain classic makhana  2nd image.webp",
+    link: "/plain-makhana",
+    current: true,
+  },
+  {
+    name: "Sweet Gourmet Makhana",
+    desc: "Delicately caramelized warmth made for guilt-free indulgence.",
+    img: "/makhana-product-image/Sweet Makhana 2nd image.webp",
+    link: "/sweet-makhana",
+    current: false,
+  },
+  {
+    name: "Fusion Spicy Makhana",
+    desc: "Bold Indian spices blended smoothly on airy popped lotus seeds.",
+    img: "/makhana-product-image/Fusion Spicy Makhana 2nd image.webp",
+    link: "/fusion-makhana",
+    current: false,
+  },
+  {
+    name: "Modern Spicy Makhana",
+    desc: "Slow-roasted fox nuts tossed in bold, aromatic Indian spices.",
+    img: "/makhana-product-image/Modern Spicy Makhana 3rd image.webp",
+    link: "/modern-spicy-makhana",
+    current: false,
+  },
+];
+
+const customerReviews = [
+  {
+    initial: "V",
+    name: "Vishal Prajapati",
+    review:
+      "Very fresh and crunchy makhana. Perfect for evening snacks — the seed size and roast quality are clearly top-notch.",
+  },
+  {
+    initial: "V",
+    name: "Varsha",
+    review:
+      "I switched from fried chips to Nirvana Nuts plain makhana and this is the cleanest, tastiest quality I have tried.",
+  },
+  {
+    initial: "H",
+    name: "Harsh Sharma",
+    review:
+      "Resealable packaging keeps every handful crispy, and batch consistency is reliable for my daily fitness diet.",
+  },
+];
+
+const faqs = [
+  {
+    category: "Product & Nutrition",
+    tag: "Sourcing",
+    question: "What is Plain Classic Makhana and how is it processed?",
+    answer:
+      "Plain Classic Makhana consists of 100% jumbo-grade puffed lotus seeds (Euryale ferox) harvested sustainably from trusted Bihar and Mithila ponds. Each batch is dry-cleaned, optically graded for crisp seed size, and slow-roasted without palm oil or frying.",
+  },
+  {
+    category: "Product & Nutrition",
+    tag: "Vrat Friendly",
+    question: "Can I eat Plain Classic Makhana during Navratri or Ekadashi fasts?",
+    answer:
+      "Yes — our Plain Classic Makhana contains strictly pure whole fox nuts with zero table salt, zero grain flours, and zero synthetic additives. It is a preferred satvik fasting staple eaten as-is, lightly roasted with sendha namak, or simmered in makhana kheer.",
+  },
+  {
+    category: "Product & Nutrition",
+    tag: "Recipes & Use",
+    question: "How can I season or use plain makhana at home?",
+    answer:
+      "Enjoy it plain straight from the airtight pouch for zero-oil crunch, or warm gently for 2 minutes in a spoonful of A2 ghee with black pepper, peri-peri, or turmeric. You can also crush roasted seeds into smoothies, porridges, or dry-fruit kheer.",
+  },
+  {
+    category: "Product & Nutrition",
+    tag: "Nutrition",
+    question: "How many calories and nutrients does one serving provide?",
+    answer:
+      "Per 100g, Plain Classic Makhana supplies roughly 347 kcal, 9.7g plant protein, 76.9g complex carbohydrates, and only 0.1g fat — a 30g snack bowl comes to ~104 kcal. It is naturally gluten-free, cholesterol-free, low glycemic, and rich in magnesium.",
+  },
+  {
+    category: "Storage & Orders",
+    tag: "Pack Sizes",
+    question: "Which retail pack sizes and wholesale options are available?",
+    answer:
+      "Nirvana Nuts Plain Classic Makhana is stocked in resealable retail pouches (including 250gm and 500gm variants shown above) as well as institutional 20kg food-service and white-label sacks through our wholesale desk.",
+  },
+  {
+    category: "Storage & Orders",
+    tag: "Shelf Life",
+    question: "What is the shelf life and best way to store makhana?",
+    answer:
+      "Packed below 5% moisture inside multi-layer high-barrier pouches, unopened packs stay fresh for up to 12 months. After opening, press excess air out, seal the zipper completely, and keep in a cool, dry cupboard away from moisture.",
+  },
+  {
+    category: "Storage & Orders",
+    tag: "Crispness Tip",
+    question: "What should I do if makhana softens slightly in humid weather?",
+    answer:
+      "Because authentic oil-free fox nuts have a light, porous sponge-like crumb, humid air can soften the outer shell if left unsealed. Simply dry-tossing them in a warm heavy pan for 60–90 seconds restores freshly popped crispness.",
+  },
+  {
+    category: "Storage & Orders",
+    tag: "Delivery & B2B",
+    question: "Where do you deliver and how do bulk orders or tier discounts work?",
+    answer:
+      "We dispatch across India with an estimated 2–4 day delivery window and free shipping above ₹999. Multi-pack orders unlock automatic tier savings in the buy box above, while B2B, gym, and distributor enquiries are handled directly via Contact Us.",
+  },
+];
+
+const faqCategories = ["All", "Product & Nutrition", "Storage & Orders"];
+
 export default function PlainMakhanaPage() {
-  const [active, setActive] = useState("");
-  const [openIndex, setOpenIndex] = useState(null);
+  const router = useRouter();
+  const [active, setActive] = useState(DEFAULT_PLAIN_IMAGES[0]);
+  const [activeInfoTab, setActiveInfoTab] = useState("description");
+  const [faqCategory, setFaqCategory] = useState("All");
+  const [openIndex, setOpenIndex] = useState(0);
   const [product, setProduct] = useState(null);
   const [selectedVariant, setSelectedVariant] = useState(null);
   const [quantity, setQuantity] = useState(1);
-  const [images, setImages] = useState([]);
+  const [images, setImages] = useState(DEFAULT_PLAIN_IMAGES);
   const [wish, setWish] = useState(false);
-
 
   const basePrice = selectedVariant?.price || 0;
   const productDiscount = product?.discount || 0;
 
-  // Filter and sort tiers to find current active tier discount
-  const sortedTiers = product?.tieredDiscounts ? [...product.tieredDiscounts].sort((a, b) => a.qty - b.qty) : [];
+  const sortedTiers = product?.tieredDiscounts
+    ? [...product.tieredDiscounts].sort((a, b) => a.qty - b.qty)
+    : [];
 
   const matchedTier = product?.tieredDiscounts
     ?.filter((t) => quantity >= t.qty)
@@ -86,9 +317,26 @@ export default function PlainMakhanaPage() {
   );
   const totalPrice = discountedPrice * quantity;
 
-  // Find the next available discount tier based on current active quantity selection
   const nextTier = sortedTiers.find((t) => t.qty > quantity);
   const isMaxDiscount = sortedTiers.length > 0 && !nextTier;
+
+  const displayTitle = product?.name?.trim() || "Plain Classic Makhana";
+  const titleWords = displayTitle.split(/\s+/);
+  const titleAccent = titleWords.length > 1 ? titleWords.pop() : "";
+  const titleLead = titleWords.join(" ");
+
+  const currentTabData =
+    productDetailTabs.find((t) => t.id === activeInfoTab) || productDetailTabs[0];
+
+  const filteredFaqs =
+    faqCategory === "All"
+      ? faqs
+      : faqs.filter((item) => item.category === faqCategory);
+
+  const handleFaqCategoryChange = (category) => {
+    setFaqCategory(category);
+    setOpenIndex(0);
+  };
 
   const toggleFAQ = (index) => {
     setOpenIndex(openIndex === index ? null : index);
@@ -98,79 +346,36 @@ export default function PlainMakhanaPage() {
     if (!product?.inStock) return;
 
     try {
-      const user = auth.currentUser;
-
-      // 1. AUTHENTICATION GUARD: If customer is not logged in, redirect immediately
-      if (!user) {
-        toast.error("Please login first");
-        window.location.href = "/login";
-        return;
-      }
-
       const item = {
         docId: product.docId,
         name: product.name,
-        mainImage: active || product.images?.[0] || "/placeholder.png",
+        mainImage: active || product.images?.[0] || DEFAULT_PLAIN_IMAGES[0],
         selectedWeight: selectedVariant?.label || "Default",
         price: Number(basePrice),
         qty: Number(quantity),
-        tieredDiscounts: product?.tieredDiscounts || [],
+        tieredDiscounts: product?.tieredDiscounts || product?.buyMoreSaveMore || [],
       };
 
-      // ==========================================
-      // WORKFLOW A: ADD TO CART LAYERS (NO REDIRECT)
-      // ==========================================
       if (type === "cart") {
-        const cartRef = doc(db, "carts", user.uid);
-        const cartSnap = await getDoc(cartRef);
-
-        let existingItems = [];
-        if (cartSnap.exists()) {
-          existingItems = cartSnap.data().items || [];
-        }
-
-        // FIXED DUPLICATE BUG: Search for an item matching both ID and weight configuration
-        const existingItemIndex = existingItems.findIndex(
-          (cartItem) => cartItem.docId === item.docId && cartItem.selectedWeight === item.selectedWeight
-        );
-
-        let updatedItems;
-        if (existingItemIndex > -1) {
-          // If matched, increment the existing quantity integer value
-          updatedItems = [...existingItems];
-          updatedItems[existingItemIndex].qty += item.qty;
-        } else {
-          // If unique, append cleanly to the layout array
-          updatedItems = [...existingItems, item];
-        }
-
-        // Push exclusively to Firestore Carts collection
-        await setDoc(cartRef, { items: updatedItems }, { merge: true });
-
-        // Notify user of success WITHOUT executing a route redirect
+        await addItemToCart(item);
         toast.success("Added to cart successfully!");
         return;
       }
 
-      // ==========================================
-      // WORKFLOW B: BUY NOW EXPRESS (PRODUCTION FIX)
-      // ==========================================
       if (type === "buyNow") {
         const checkoutPayload = {
           items: [item],
-          checkoutSource: "buyNow"
+          checkoutSource: "buyNow",
         };
 
-        // Save object directly into localized Session Memory (Bypasses backend cart array)
-        sessionStorage.setItem("directCheckoutItem", JSON.stringify(checkoutPayload));
+        sessionStorage.setItem(
+          "directCheckoutItem",
+          JSON.stringify(checkoutPayload)
+        );
 
         toast.success("Redirecting to checkout...");
-
-        // PRODUCTION CLIENT COMPILATION FIX: Force absolute browser redirect handshake
-        // This prevents Next.js client routing from racing ahead of Firebase auth status
-        window.location.href = "/customer/cart";
+        router.push("/cart");
       }
-
     } catch (error) {
       console.log("Action Execution Failure:", error);
       toast.error("Something went wrong");
@@ -179,10 +384,10 @@ export default function PlainMakhanaPage() {
 
   const handleWishlist = async () => {
     try {
-      // Check current wishlist state from service
+      if (!product?.docId) return;
+
       if (wish) {
         await removeFromWishlist(product.docId);
-
         setWish(false);
         toast.info("Removed from wishlist");
         return;
@@ -214,16 +419,14 @@ export default function PlainMakhanaPage() {
         mainImage: active || product.images?.[0],
         variants: product.variants || [],
         tieredDiscounts:
-          product.tieredDiscounts ||
-          product.buyMoreSaveMore ||
-          [],
+          product.tieredDiscounts || product.buyMoreSaveMore || [],
         stock: product.inStock ?? true,
-        rating: product.rating || 4,
+        rating: product.rating || 4.9,
         price: Number(basePrice || 0),
       });
 
       setWish(true);
-      toast.success("Added to wishlist ");
+      toast.success("Added to wishlist");
     } catch (error) {
       console.log(error);
       toast.error("Something went wrong");
@@ -240,24 +443,21 @@ export default function PlainMakhanaPage() {
       setWish(!!exists);
     };
 
-    // 1. realtime sync
     const unsub = subscribeWishlist(checkWishlist);
-
     return () => unsub && unsub();
   }, [product?.docId]);
 
   useEffect(() => {
-    AOS.init({ duration: 1000, once: true });
+    AOS.init({ duration: 900, once: true, easing: "ease-out-cubic" });
   }, []);
 
   useEffect(() => {
     const fetchProduct = async () => {
       try {
         const snapshot = await getDocs(collection(db, "products"));
-
-        const data = snapshot.docs.map((doc) => ({
-          docId: doc.id,
-          ...doc.data(),
+        const data = snapshot.docs.map((docItem) => ({
+          docId: docItem.id,
+          ...docItem.data(),
         }));
 
         const plainProduct = data.find(
@@ -266,22 +466,10 @@ export default function PlainMakhanaPage() {
 
         if (plainProduct) {
           setProduct(plainProduct);
+          setImages(DEFAULT_PLAIN_IMAGES);
+          setActive(DEFAULT_PLAIN_IMAGES[0]);
 
-          // Use static local images for Plain Makhana instead of Firebase
-          const staticImages = [
-            "/makhana-product-image/plain classic makhana 1st image.webp",
-            "/makhana-product-image/plain classic makhana  2nd image.webp",
-            "/makhana-product-image/plain classic makhana 3rd image.png",
-            "/makhana-product-image/plain classic makhana  4th image.webp"
-          ];
-          setImages(staticImages);
-          setActive(staticImages[0]);
-
-          // Variants
-          if (
-            plainProduct?.variants &&
-            plainProduct.variants.length > 0
-          ) {
+          if (plainProduct?.variants && plainProduct.variants.length > 0) {
             setSelectedVariant(plainProduct.variants[0]);
           }
         }
@@ -295,7 +483,7 @@ export default function PlainMakhanaPage() {
   }, []);
 
   return (
-    <div className="bg-amber-50">
+    <main className="min-h-screen w-full bg-[#FFF8EF] text-[#2D1B16] font-sans overflow-x-clip">
       <ToastContainer
         position="top-right"
         autoClose={3000}
@@ -305,178 +493,266 @@ export default function PlainMakhanaPage() {
         pauseOnHover
         theme="light"
       />
-      <section className="relative overflow-hidden md:mt-15 bg-linear-to-b from-amber-50 to-orange-100/60 border-b border-orange-200/40 py-16 md:py-5">
-        {/* Subtle background decorative blobs for a premium feel */}
-        <div className="absolute top-0 right-0 -z-10 h-72 w-72 rounded-full bg-amber-200/30 blur-3xl" />
-        <div className="absolute bottom-0 left-0 -z-10 h-56 w-56 rounded-full bg-orange-200/20 blur-3xl" />
 
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 xs:pt-20 lg:px-8 text-center">
-          {/* Small Tag/Badge */}
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-amber-500/10 text-amber-800 mb-2 uppercase tracking-wider border border-amber-500/20">
-            ✨ Premium Quality
-          </span>
+      {/* FIRST SECTION: GALLERY, BUY BOX & TRUST HIGHLIGHTS */}
+      <section
+        className="relative w-full py-6 sm:py-7 lg:py-8 px-4 sm:px-6 lg:px-8 border-b border-[#DECBB3] overflow-hidden"
+        style={{
+          background:
+            "linear-gradient(135deg, #E8EEDB 0%, #FBF5EA 46%, #F4E7D4 100%)",
+        }}
+      >
+        <div
+          aria-hidden="true"
+          className="hidden lg:block pointer-events-none absolute -top-24 -left-24 w-96 h-96 rounded-full bg-[#D9E5C3]/45 blur-3xl z-0"
+        />
+        <div
+          aria-hidden="true"
+          className="hidden lg:block pointer-events-none absolute -bottom-24 right-0 w-96 h-96 rounded-full bg-[#EAD3B5]/40 blur-3xl z-0"
+        />
+        <div className="relative z-10 max-w-7xl mx-auto">
+          <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 xl:gap-7 items-center">
+            {/* LEFT SIDE: THUMBNAIL RAIL + BALANCED SQUARE MAIN IMAGE */}
+            <div className="xl:col-span-6">
+              <div className="max-w-[600px] mx-auto xl:ml-auto xl:mr-0 w-full flex flex-col-reverse min-[520px]:flex-row gap-3 min-[520px]:gap-3.5 items-stretch min-[520px]:items-center">
+                {/* 4 Vertical Thumbnails */}
+                <div className="min-[520px]:w-[82px] lg:w-[88px] xl:w-[98px] shrink-0 grid grid-cols-4 min-[520px]:grid-cols-1 gap-2.5 min-[520px]:gap-3">
+                  {images.slice(0, 4).map((img, i) => {
+                    const isActiveThumb = active === img;
+                    return (
+                      <button
+                        type="button"
+                        key={i}
+                        onClick={() => setActive(img)}
+                        aria-label={`View product angle ${i + 1}`}
+                        className={`relative aspect-square rounded-xl overflow-hidden bg-[#FFFFFF] border transition-all duration-200 cursor-pointer p-0.5 ${
+                          isActiveThumb
+                            ? "border-[#8E3B0E] ring-2 ring-[#E5A93B]/45 shadow-sm"
+                            : "border-[#E6D3BC] hover:border-[#C78F52]"
+                        }`}
+                      >
+                        <div className="relative w-full h-full rounded-[9px] overflow-hidden bg-[#FAF1E4]">
+                          <Image
+                            src={img}
+                            alt={`Plain Classic Makhana view ${i + 1}`}
+                            fill
+                            unoptimized
+                            sizes="100px"
+                            className="object-cover object-center"
+                          />
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
 
-          {/* Main Heading */}
-          <h1 className="xs:text-xl text-4xl md:text-5xl lg:text-6xl font-serif font-bold text-gray-900 leading-tight tracking-tight">
-            Plain Classic Makhana
-          </h1>
-
-          {/* Subheading / Description */}
-          <p className="mt-2 xs:text-sm text-lg md:text-xl text-gray-600 max-w-2xl mx-auto font-light leading-relaxed">
-            Sourced from nature, perfectly roasted for maximum crunch. Discover the ultimate guilt-free, nutrient-rich snack.
-          </p>
-        </div>
-      </section>
-
-      {/* HERO SECTION */}
-      <section className="w-full bg-[#fcfcfd] py-16 lg:py-24 antialiased text-slate-900">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid xl:grid-cols-12 gap-6 lg:gap-10 items-start">
-
-            {/* LEFT SIDE */}
-            <div className="lg:col-span-7 space-y-8">
-
-              {/* MAIN IMAGE */}
-              <div className="relative aspect-[4/3] w-full flex items-center justify-center">
-
-                <button
-                  onClick={handleWishlist}
-                  className="absolute top-5 right-5 z-20 w-12 h-12 rounded-full bg-white shadow-lg border border-gray-200 flex items-center justify-center hover:bg-red-50 hover:border-red-200 transition-all duration-300 cursor-pointer"
-                >
-                  <Heart
-                    size={22}
-                    className={`transition-all duration-300 ${wish
-                        ? "fill-red-500 text-red-500"
-                        : "text-gray-400"
-                      }`}
-                  />
-                </button>
-
-                <Image
-                  src={active || "/makhana-product-image/plain classic makhana 1st image.webp"}
-                  alt={product?.name || "Plain Makhana"}
-                  width={700}
-                  height={700}
-                  unoptimized
-                  className="relative w-full h-full object-contain transition-all duration-700"
-                />
-              </div>
-
-              {/* THUMBNAILS */}
-              <div className="grid grid-cols-4 gap-8">
-                {images.slice(0, 4).map((img, i) => (
-                  <button
-                    key={i}
-                    onClick={() => setActive(img)}
-                    className={`relative aspect-square rounded-2xl bg-white border transition-all duration-300 cursor-pointer ${active === img
-                        ? "border-amber-500 ring-4 ring-amber-500/10"
-                        : "border-slate-200 hover:border-slate-400"
-                      }`}
-                  >
+                {/* Main Square White-Framed Photo */}
+                <div className="flex-1 bg-[#FFFFFF] p-2.5 rounded-[24px] border border-[#E6D3BC] shadow-[0_16px_38px_rgba(92,34,8,0.09)]">
+                  <div className="relative aspect-square w-full rounded-[18px] overflow-hidden bg-[#FAF1E4]">
                     <Image
-                      src={img}
-                      alt={`Product ${i + 1}`}
-                      width={200}
-                      height={200}
+                      src={active || DEFAULT_PLAIN_IMAGES[0]}
+                      alt={product?.name || "Nirvana Nuts Plain Classic Makhana"}
+                      fill
+                      priority
                       unoptimized
-                      className="w-full h-full object-contain p-2"
+                      sizes="(max-width: 1024px) 84vw, 500px"
+                      className="object-cover object-center transition-all duration-500"
                     />
-                  </button>
-                ))}
+                  </div>
+                </div>
               </div>
             </div>
 
-            {/* RIGHT SIDE */}
-            <div className="lg:col-span-5 space-y-5 lg:pt-2">
-
-              <div className="space-y-3">
-                <div className="flex items-center gap-3">
-                  <span className="text-[11px] font-black uppercase tracking-widest text-amber-600 bg-amber-50 px-2.5 py-1 rounded-md border border-amber-200/30">
-                    Premium Quality
-                  </span>
-                </div>
-
-                <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-slate-900">
-                  {product?.name || "Plain Makhana"}
-                </h1>
-
-                <div className="flex items-center gap-3 pt-1">
-                  <div className="flex items-center gap-0.5">
-                    {[...Array(5)].map((_, i) => (
-                      <Star
-                        key={i}
-                        size={14}
-                        className="fill-amber-400 text-amber-400"
-                      />
-                    ))}
-                  </div>
-
-                  <span className="text-xs font-bold text-slate-900">
-                    4.9/5.0
-                  </span>
-                </div>
-              </div>
-
-              <p className="text-sm text-slate-500 leading-relaxed">
-                {product?.description ||
-                  "Premium quality roasted fox nuts for healthy snacking."}
-              </p>
-
-              <hr className="border-slate-200/60" />
-
-              {/* PRICE */}
-              <div className="space-y-6">
-                <div className="flex items-end justify-between gap-4 flex-wrap">
-                  <div className="space-y-1">
-                    <span className="block text-[10px] uppercase font-bold tracking-wider text-slate-400">
-                      Price per pack
-                    </span>
-
-                    <div className="flex items-baseline gap-2.5">
-                      <span className="text-4xl font-black tracking-tight text-slate-900">
-                        ₹{discountedPrice}
+            {/* RIGHT SIDE: ESPRESSO PRICE BAR, PACK SELECTOR, INLINE PILLS & 5 BADGES */}
+            <div className="xl:col-span-6">
+              <div className="max-w-[575px] mx-auto xl:ml-0 xl:mr-auto w-full space-y-3 sm:space-y-3.5">
+                {/* Badge + Rating + Wishlist */}
+                <div className="space-y-1.5">
+                  <div className="flex items-center justify-between gap-2 flex-wrap">
+                    <div className="flex flex-wrap items-center gap-2.5">
+                      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-[#F6EBDD] border border-[#E6D3BC] text-[10px] sm:text-[10.5px] font-bold uppercase tracking-[0.14em] text-[#762B18]">
+                        Signature Classic Range
                       </span>
 
-                      {totalDiscount > 0 && (
-                        <span className="text-base line-through font-medium text-slate-400">
-                          ₹{basePrice}
+                      <div className="flex items-center gap-1.5">
+                        <div
+                          className="flex items-center gap-0.5"
+                          aria-label="Rated 4.9 out of 5"
+                        >
+                          {[...Array(5)].map((_, i) => (
+                            <Star
+                              key={i}
+                              size={13}
+                              className="fill-[#E5A93B] text-[#E5A93B]"
+                            />
+                          ))}
+                        </div>
+                        <span className="text-[12px] font-bold text-[#2D1B16]">
+                          4.9/5
+                        </span>
+                        <span className="text-[11.5px] text-[#75665D]">
+                          (1,200+ Reviews)
+                        </span>
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={handleWishlist}
+                      aria-label={wish ? "Remove from wishlist" : "Add to wishlist"}
+                      title={wish ? "Remove from wishlist" : "Add to wishlist"}
+                      className="w-8 h-8 rounded-full bg-[#FFFFFF] hover:bg-[#FFF2F0] border border-[#E6D3BC] hover:border-[#B94720] flex items-center justify-center shrink-0 transition-all duration-200 cursor-pointer shadow-2xs"
+                    >
+                      <Heart
+                        size={15}
+                        strokeWidth={1.9}
+                        className={`transition-colors ${
+                          wish ? "fill-[#E61E25] text-[#E61E25]" : "text-[#5E4A3E]"
+                        }`}
+                      />
+                    </button>
+                  </div>
+
+                  <h1 className="font-serif text-[28px] sm:text-[34px] lg:text-[36px] font-bold text-[#2D1B16] tracking-tight leading-[1.08]">
+                    {titleLead}{" "}
+                    {titleAccent && (
+                      <span className="italic text-[#8E3B0E]">{titleAccent}</span>
+                    )}
+                  </h1>
+
+                  <p className="text-[13px] sm:text-[13.5px] text-[#5E4A3E] leading-snug">
+                    {product?.description ||
+                      "Healthy roasted plain makhana, light and crunchy snack packed with protein, fiber, and natural taste for guilt-free everyday munching."}
+                  </p>
+                </div>
+
+                {/* Signature Dark-Espresso Price + Bulk Discount Card */}
+                <div
+                  className="rounded-2xl px-4 sm:px-5 py-3 sm:py-3.5 text-[#FFFFFF] shadow-[0_12px_28px_rgba(92,34,8,0.18)] grid grid-cols-1 min-[520px]:grid-cols-12 gap-2.5 min-[520px]:gap-0 items-center divide-y divide-[#FFFFFF]/15 min-[520px]:divide-y-0 min-[520px]:divide-x min-[520px]:divide-[#FFFFFF]/20"
+                  style={{
+                    background:
+                      "linear-gradient(105deg, #5C2208 0%, #6D290B 55%, #551E06 100%)",
+                  }}
+                >
+                  <div className="min-[520px]:col-span-6 min-[520px]:pr-4 pb-2 min-[520px]:pb-0">
+                    <span className="block text-[11px] text-[#F6EBDD]/85 font-medium">
+                      Price per pack
+                    </span>
+                    <div className="flex items-center flex-wrap gap-2 mt-0.5">
+                      <span className="font-serif text-[26px] sm:text-[30px] font-bold text-[#FFFFFF] leading-none">
+                        {basePrice > 0 ? `₹${discountedPrice}` : "—"}
+                      </span>
+
+                      {totalDiscount > 0 && basePrice > 0 && (
+                        <>
+                          <span className="text-[14px] line-through font-medium text-[#F6EBDD]/60">
+                            ₹{basePrice}
+                          </span>
+                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-[#FFE4B5] text-[#4A2511] text-[10.5px] font-bold tracking-wide">
+                            {totalDiscount}% OFF
+                          </span>
+                        </>
+                      )}
+
+                      {quantity > 1 && basePrice > 0 && (
+                        <span className="text-[11.5px] text-[#F6BD35] font-semibold">
+                          (Total: ₹{totalPrice})
                         </span>
                       )}
                     </div>
                   </div>
 
-                  {totalDiscount > 0 && (
-                    <div className="bg-emerald-50 text-emerald-700 font-bold text-xs px-3 py-1.5 rounded-xl border border-emerald-200/50">
-                      Save {totalDiscount}%
+                  <div className="min-[520px]:col-span-6 min-[520px]:pl-4 pt-2 min-[520px]:pt-0 flex items-center gap-2.5">
+                    <span className="w-9 h-9 rounded-full bg-[#FFFFFF]/12 border border-[#F6BD35]/35 text-[#F6BD35] flex items-center justify-center shrink-0">
+                      <Gift size={16} strokeWidth={1.8} />
+                    </span>
+                    <div className="min-w-0">
+                      {sortedTiers.length > 0 ? (
+                        isMaxDiscount ? (
+                          <>
+                            <span className="block text-[10.5px] text-[#F6EBDD]/85">
+                              Tier Savings Unlocked
+                            </span>
+                            <span className="block text-[14px] font-bold text-[#F6BD35]">
+                              Max {totalDiscount}% OFF
+                            </span>
+                          </>
+                        ) : (
+                          nextTier && (
+                            <>
+                              <span className="block text-[11px] text-[#F6EBDD]/85">
+                                Add {nextTier.qty - quantity} more for
+                              </span>
+                              <span className="block text-[14px] font-bold text-[#FFFFFF] leading-tight">
+                                {nextTier.discount}% OFF
+                              </span>
+                            </>
+                          )
+                        )
+                      ) : (
+                        <>
+                          <span className="block text-[11px] text-[#F6EBDD]/85">
+                            Direct Farm Freshness
+                          </span>
+                          <span className="block text-[13.5px] font-bold text-[#FFFFFF] leading-tight">
+                            Slow Roasted Daily
+                          </span>
+                        </>
+                      )}
                     </div>
-                  )}
+                  </div>
                 </div>
 
-                {/* VARIANTS */}
+                {/* Select Pack Size */}
                 {product?.variants && product.variants.length > 0 && (
-                  <div className="space-y-2.5">
-                    <span className="block text-[10px] font-bold tracking-widest uppercase text-slate-400">
-                      Select Pack
+                  <div>
+                    <span className="block text-[12px] font-semibold text-[#5E4A3E] mb-1.5">
+                      Select Pack Size
                     </span>
-
-                    <div className="grid grid-cols-2 gap-3">
+                    <div
+                      className={`grid gap-2.5 ${
+                        product.variants.length <= 2
+                          ? "grid-cols-2"
+                          : product.variants.length === 3
+                          ? "grid-cols-2 min-[480px]:grid-cols-3"
+                          : "grid-cols-2 min-[520px]:grid-cols-4"
+                      }`}
+                    >
                       {product.variants.map((variant, index) => {
-                        const isSelected =
-                          selectedVariant?.label === variant.label;
-
+                        const isSelected = selectedVariant?.label === variant.label;
                         return (
                           <button
+                            type="button"
                             key={index}
                             onClick={() => {
                               setSelectedVariant(variant);
                               setQuantity(1);
                             }}
-                            className={`p-3.5 rounded-2xl border text-xs font-bold transition-all duration-300 cursor-pointer ${isSelected
-                                ? "border-slate-950 bg-slate-950 text-white"
-                                : "border-slate-200 bg-white text-slate-700"
-                              }`}
+                            className={`px-3.5 py-2 rounded-xl border text-left transition-all duration-200 cursor-pointer ${
+                              isSelected
+                                ? "border-[#5C2208] bg-[#5C2208] text-[#FFFFFF] shadow-[0_6px_16px_rgba(92,34,8,0.16)]"
+                                : "border-[#E6D3BC] bg-[#FFFFFF] text-[#2D1B16] hover:border-[#B94720]"
+                            }`}
                           >
-                            {variant.label}
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="text-[12.5px] font-bold leading-tight truncate">
+                                {variant.label}
+                              </span>
+                              {isSelected && (
+                                <span className="w-4 h-4 rounded-full bg-[#F6EBDD] text-[#5C2208] flex items-center justify-center shrink-0">
+                                  <Check size={10} strokeWidth={3} />
+                                </span>
+                              )}
+                            </div>
+                            {variant.price ? (
+                              <span
+                                className={`block text-[11px] mt-0.5 font-medium ${
+                                  isSelected ? "text-[#F6EBDD]/90" : "text-[#75665D]"
+                                }`}
+                              >
+                                ₹{variant.price}
+                              </span>
+                            ) : null}
                           </button>
                         );
                       })}
@@ -484,385 +760,587 @@ export default function PlainMakhanaPage() {
                   </div>
                 )}
 
-                {/* QUANTITY */}
-                <div className="grid sm:grid-cols-12 gap-4 items-center">
-
-                  <div className="sm:col-span-4 space-y-2">
-                    <span className="block text-[10px] font-bold tracking-widest uppercase text-slate-400">
-                      Quantity
-                    </span>
-
-                    <div className="flex items-center border border-slate-200 rounded-xl bg-white p-1 h-12">
+                {/* Quantity & Inline Action Pills (Qty Stepper | Add to Cart | Buy Now) */}
+                <div>
+                  <span className="block text-[12px] font-semibold text-[#5E4A3E] mb-1.5">
+                    Quantity
+                  </span>
+                  <div className="flex flex-wrap min-[540px]:flex-nowrap items-center gap-2.5">
+                    <div className="inline-flex items-center border border-[#DFC4A6] rounded-full bg-[#FFFFFF] px-1.5 h-10 w-[118px] shrink-0">
                       <button
-                        onClick={() =>
-                          setQuantity(Math.max(1, quantity - 1))
-                        }
-                        className="w-9 h-9 flex items-center justify-center cursor-pointer"
+                        type="button"
+                        onClick={() => setQuantity(Math.max(1, quantity - 1))}
+                        aria-label="Decrease quantity"
+                        className="w-8 h-8 rounded-full hover:bg-[#FAF1E4] text-[#5E4A3E] flex items-center justify-center cursor-pointer transition-colors"
                       >
-                        <Minus size={12} />
+                        <Minus size={13} strokeWidth={2.2} />
                       </button>
-
-                      <span className="flex-1 font-extrabold text-center text-sm">
+                      <span className="flex-1 font-bold text-center text-[13.5px] text-[#2D1B16]">
                         {quantity}
                       </span>
-
                       <button
+                        type="button"
                         onClick={() => setQuantity(quantity + 1)}
-                        className="w-9 h-9 flex items-center justify-center cursor-pointer"
+                        aria-label="Increase quantity"
+                        className="w-8 h-8 rounded-full hover:bg-[#FAF1E4] text-[#5E4A3E] flex items-center justify-center cursor-pointer transition-colors"
                       >
-                        <Plus size={12} />
+                        <Plus size={13} strokeWidth={2.2} />
                       </button>
                     </div>
-                  </div>
 
-                  {/* DISCOUNT */}
-                  <div className="sm:col-span-8 space-y-2 self-end">
-                    {sortedTiers.length > 0 && (
-                      <div className="border rounded-xl px-4 h-12 flex items-center gap-2.5 bg-slate-100/60 border-slate-200/80 text-xs">
-                        <Gift size={14} />
+                    {!product?.inStock ? (
+                      <button
+                        type="button"
+                        disabled
+                        className="flex-1 min-w-[200px] h-10 rounded-full bg-[#EFECE8] border border-[#DFD8CE] text-[#75665D] font-semibold text-[13px] cursor-not-allowed px-5"
+                      >
+                        {product ? "Currently Out Of Stock" : "Loading Availability..."}
+                      </button>
+                    ) : (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => handleAction("cart")}
+                          className="flex-1 min-w-[130px] h-10 rounded-full bg-[#FFFFFF] hover:bg-[#FAF1E4] border border-[#DFC4A6] hover:border-[#8E3B0E] text-[#2D1B16] flex items-center justify-center gap-2 font-semibold text-[13px] px-4 transition-all duration-200 cursor-pointer"
+                        >
+                          <ShoppingCart size={14} strokeWidth={2} className="text-[#8E3B0E]" />
+                          <span>Add to Cart</span>
+                        </button>
 
-                        <div className="truncate font-medium">
-                          {isMaxDiscount ? (
-                            <span>Congratulations! Your exclusive discount is now active 🎉</span>
-                          ) : (
-                            nextTier && (
-                              <span>
-                                Add{" "}
-                                <strong>
-                                  {nextTier.qty - quantity} more
-                                </strong>{" "}
-                                for{" "}
-                                <strong className="text-emerald-600">
-                                  {nextTier.discount}% OFF
-                                </strong>
-                              </span>
-                            )
-                          )}
-                        </div>
-                      </div>
+                        <button
+                          type="button"
+                          onClick={() => handleAction("buyNow")}
+                          className="flex-1 min-w-[120px] h-10 rounded-full bg-gradient-to-r from-[#A63F14] to-[#B94720] hover:from-[#8C330E] hover:to-[#A13A17] text-[#FFFFFF] flex items-center justify-center gap-2 font-semibold text-[13px] px-4 shadow-[0_8px_18px_rgba(166,63,20,0.24)] transition-all duration-200 cursor-pointer"
+                        >
+                          <Zap size={14} strokeWidth={2} className="text-[#F6BD35]" />
+                          <span>Buy Now</span>
+                        </button>
+                      </>
                     )}
                   </div>
                 </div>
 
-                {/* BUTTONS */}
-                <div className="pt-2">
-                  {!product?.inStock ? (
-                    <button
-                      disabled
-                      className="w-full h-14 rounded-2xl bg-slate-100 text-slate-400 font-bold"
-                    >
-                      Out Of Stock
-                    </button>
-                  ) : (
-                    <div className="flex flex-col sm:flex-row items-center gap-3 w-full">
-
-                      <button
-                        onClick={() => handleAction("cart")}
-                        className="w-full sm:w-auto px-6 h-14 rounded-2xl border border-slate-200 bg-white text-slate-800 flex items-center justify-center gap-2 font-bold text-sm cursor-pointer"
-                      >
-                        <ShoppingBag size={18} />
-                        Add To Cart
-                      </button>
-
-                      <button
-                        onClick={() => handleAction("buyNow")}
-                        className="w-full flex-1 flex items-center justify-between pl-6 pr-4 h-14 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-sm transition duration-200 cursor-pointer"
-                      >
-                        <span>Buy Now</span>
-
-                        <div className="w-8 h-8 rounded-xl bg-white/10 flex items-center justify-center">
-                          <ArrowRight size={16} />
-                        </div>
-                      </button>
+                {/* Delivery & Bulk Wholesale Strip */}
+                <div className="rounded-2xl bg-[#FAF2E7] border border-[#EADBC8] grid grid-cols-1 min-[560px]:grid-cols-2 divide-y min-[560px]:divide-y-0 min-[560px]:divide-x divide-[#E6D3BC]">
+                  <div className="px-3.5 py-2.5 flex items-center gap-2.5">
+                    <Truck size={18} strokeWidth={1.7} className="text-[#8E3B0E] shrink-0" />
+                    <div className="min-w-0">
+                      <p className="text-[12px] font-bold text-[#2D1B16] leading-tight">
+                        Estimated Delivery: 2–4 Days
+                      </p>
+                      <p className="text-[10.5px] text-[#75665D] mt-0.5 truncate">
+                        Free Shipping on orders above ₹999
+                      </p>
                     </div>
-                  )}
-                </div>
-              </div>
+                  </div>
 
-              {/* ENHANCED CONTENT SECTION */}
-              <div className="bg-slate-50/80 rounded-2xl p-6 border border-slate-100 shadow-sm">
-                <h3 className="text-sm font-bold text-slate-900 mb-5">Why you'll love it:</h3>
-                <ul className="space-y-4">
-                  <li className="flex gap-4">
-                    <div className="mt-0.5 w-7 h-7 rounded-full bg-emerald-100 flex items-center justify-center shrink-0 shadow-inner">
-                      <Leaf size={14} className="text-emerald-700" />
+                  <Link
+                    href="/contact-us"
+                    className="px-3.5 py-2.5 flex items-center gap-2.5 hover:bg-[#F5E9DA]/60 transition-colors rounded-b-2xl min-[560px]:rounded-b-none min-[560px]:rounded-r-2xl group"
+                  >
+                    <Package size={18} strokeWidth={1.7} className="text-[#8E3B0E] shrink-0" />
+                    <div className="min-w-0 flex-1">
+                      <p className="text-[12px] font-bold text-[#2D1B16] group-hover:text-[#8E3B0E] transition-colors leading-tight">
+                        Bulk &amp; Wholesale Enquiry
+                      </p>
+                      <p className="text-[10.5px] text-[#75665D] mt-0.5 truncate">
+                        Custom orders, MOQ &amp; distribution support
+                      </p>
                     </div>
-                    <div>
-                      <p className="text-xs font-extrabold text-slate-800">100% Natural & Organic</p>
-                      <p className="text-[11px] text-slate-500 mt-1 leading-relaxed">Sourced directly from pristine lotus ponds, perfectly roasted without any chemicals, preservatives, or artificial flavors.</p>
-                    </div>
-                  </li>
-                  <li className="flex gap-4">
-                    <div className="mt-0.5 w-7 h-7 rounded-full bg-amber-100 flex items-center justify-center shrink-0 shadow-inner">
-                      <HeartPulse size={14} className="text-amber-700" />
-                    </div>
-                    <div>
-                      <p className="text-xs font-extrabold text-slate-800">Guilt-Free Snacking</p>
-                      <p className="text-[11px] text-slate-500 mt-1 leading-relaxed">Low in cholesterol, fat, and sodium. The ideal crunch for weight management and satisfying those midnight cravings.</p>
-                    </div>
-                  </li>
-                  <li className="flex gap-4">
-                    <div className="mt-0.5 w-7 h-7 rounded-full bg-blue-100 flex items-center justify-center shrink-0 shadow-inner">
-                      <Dumbbell size={14} className="text-blue-700" />
-                    </div>
-                    <div>
-                      <p className="text-xs font-extrabold text-slate-800">Powerhouse of Nutrition</p>
-                      <p className="text-[11px] text-slate-500 mt-1 leading-relaxed">Packed with high-quality protein, fiber, magnesium, and essential antioxidants for your daily energy and gut health.</p>
-                    </div>
-                  </li>
-                </ul>
-
-                <div className="mt-6 pt-5 border-t border-slate-200/80 flex flex-wrap gap-2">
-                   <span className="px-3 py-1.5 bg-white border border-slate-200 shadow-xs rounded-lg text-[10px] font-bold text-slate-600 tracking-wide uppercase">🌾 Gluten Free</span>
-                   <span className="px-3 py-1.5 bg-white border border-slate-200 shadow-xs rounded-lg text-[10px] font-bold text-slate-600 tracking-wide uppercase">🌱 Vegan Friendly</span>
-                   <span className="px-3 py-1.5 bg-white border border-slate-200 shadow-xs rounded-lg text-[10px] font-bold text-slate-600 tracking-wide uppercase">🔥 Roasted, Not Fried</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* FEATURES SECTION */}
-      <section className="relative py-20 xs:py-8 bg-linear-to-br from-orange-50 via-amber-50 to-yellow-50 overflow-hidden">
-        <div className="absolute top-0 left-0 w-72 h-72 bg-amber-300/30 blur-[120px] rounded-full"></div>
-        <div className="absolute bottom-0 right-0 w-72 h-72 bg-orange-300/30 blur-[120px] rounded-full"></div>
-
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
-          <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-amber-700 mb-4 tracking-tight">
-            Why Choose Premium Plain Makhana?
-          </h2>
-          <p className="text-gray-700 max-w-3xl mx-auto mb-14 text-lg leading-relaxed">
-            Discover the best <span className="font-semibold text-amber-600">plain makhana (fox nuts)</span> in India –
-            a high-protein, low-calorie superfood snack. Sourced directly from farmers,
-            our makhana ensures <span className="font-semibold">premium quality, purity, and nutrition</span> for your healthy lifestyle.
-          </p>
-
-          <div className="grid md:grid-cols-1 lg:grid-cols-4 gap-6">
-            {[
-              { icon: Leaf, title: "100% Natural Makhana", desc: "Pure fox nuts with no chemicals, no preservatives – a truly natural Indian snack." },
-              { icon: ShieldCheck, title: "Hygienic & Premium Quality", desc: "Carefully cleaned, sorted, and packed to maintain freshness and quality." },
-              { icon: HeartPulse, title: "Healthy Superfood Snack", desc: "Low fat, high protein, rich in nutrients – perfect for weight loss and fitness." },
-              { icon: Dumbbell, title: "Available Across India", desc: "Order premium makhana online in multiple sizes – 100g, 200g, 250g & 500g packs." }
-            ].map((item, i) => (
-              <div
-                key={i}
-                data-aos="zoom-in"
-                data-aos-delay={i * 100}
-                className="group relative bg-white/60 backdrop-blur-xl border border-white/40 p-7 rounded-3xl shadow-lg hover:shadow-2xl transition-all duration-500 hover:-translate-y-2"
-              >
-                <div className="absolute inset-0 rounded-3xl bg-linear-to-tr from-amber-200/20 to-orange-200/20 opacity-0 group-hover:opacity-100 transition"></div>
-                <item.icon className="mx-auto text-amber-600 mb-5 group-hover:scale-110 transition" size={42} />
-                <h3 className="font-semibold text-lg text-amber-700 mb-2">{item.title}</h3>
-                <p className="text-sm text-gray-600">{item.desc}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* PRODUCT DETAILS SPECIFICATIONS */}
-      <section className="relative py-24 xs:py-8 bg-linear-to-br from-orange-50 via-amber-50 to-yellow-50 overflow-hidden">
-        <div className="absolute top-0 left-0 w-87.5 h-87.5 bg-amber-300/30 blur-[130px] rounded-full"></div>
-        <div className="absolute bottom-0 right-0 w-87.5 h-87.5 bg-orange-300/30 blur-[130px] rounded-full"></div>
-
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid md:grid-cols-1 xl:grid-cols-2 gap-16 items-center relative z-10">
-          <div data-aos="zoom-in" className="relative group">
-            <div className="absolute inset-0 rounded-3xl bg-linear-to-tr from-amber-300/40 to-orange-300/40 blur-sm opacity-70 group-hover:opacity-100 transition"></div>
-            <div className="relative bg-white/60 backdrop-blur-xl rounded-3xl p-4 shadow-xl">
-              <Image
-                src="/makhana-product-image/plain classic makhana 1st image.webp"
-                alt="Premium Plain Makhana"
-                width={600}
-                height={500}
-                className="rounded-2xl object-cover group-hover:scale-105 transition duration-500"
-              />
-              <div className="absolute top-5 left-5 bg-white/80 backdrop-blur-md px-4 py-1 text-sm font-semibold rounded-full shadow text-amber-700">
-                🌿 100% Natural
-              </div>
-            </div>
-          </div>
-
-          <div data-aos="fade-left">
-            <span className="text-sm font-semibold text-amber-600 uppercase tracking-wider">Product Details</span>
-            <h2 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-amber-800 mt-2 leading-tight">
-              Premium Plain Makhana <br />
-              <span className="bg-linear-to-r from-amber-600 to-orange-500 text-transparent bg-clip-text">
-                Specifications & Quality
-              </span>
-            </h2>
-            <p className="text-gray-600 mt-5 leading-relaxed">
-              Nirvana Nuts delivers <span className="font-semibold text-amber-600">export-quality fox nuts</span> sourced directly from farmers.
-              Perfect for daily snacking, fasting, and bulk purchase with guaranteed freshness and purity.
-            </p>
-
-            <div className="grid grid-cols-2 gap-4 mt-8">
-              {[
-                { label: "Size", value: "250g, 500g, 1kg " },
-                { label: "Moisture", value: "< 5%" },
-                { label: "Shelf Life", value: "12 Months" },
-                { label: "Storage", value: "Cool & Dry" },
-              ].map((item, i) => (
-                <div
-                  key={i}
-                  data-aos="fade-up"
-                  data-aos-delay={i * 100}
-                  className="group bg-white/70 backdrop-blur-xl border border-white/40 rounded-2xl p-4 shadow-md hover:shadow-xl transition-all duration-500 hover:-translate-y-1"
-                >
-                  <p className="text-xs text-gray-500">{item.label}</p>
-                  <p className="text-lg font-semibold text-amber-800 group-hover:text-amber-600 transition">
-                    {item.value}
-                  </p>
-                </div>
-              ))}
-            </div>
-
-            <div data-aos="fade-up" data-aos-delay="300" className="mt-6 p-4 rounded-2xl bg-linear-to-r from-amber-100 to-orange-100 text-sm text-gray-700 shadow-inner">
-              📦 Available in multiple packs: <span className="font-semibold">100g, 200g, 250g, 500g</span>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* EXPLORE MORE PRODUCTS */}
-      <section className="relative py-28 xs:py-8 bg-linear-to-b from-[#f9fafb] via-[#fdfcfb] to-[#f7f7f7] overflow-hidden">
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-150 h-75 bg-amber-200/30 blur-[120px] rounded-full"></div>
-
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-          <h2 data-aos="fade-up" className="text-4xl md:text-5xl font-semibold text-center text-gray-900 mb-20 tracking-tight">
-            Explore More Products
-          </h2>
-
-          <div className="grid md:grid-cols-1 lg:grid-cols-2 xl:grid-cols-4 gap-6">
-            {[
-              { name: "Plain Classic Makhana", desc: "Premium quality roasted fox nuts for daily healthy snacking.", img: "/makhana-product-image/plain classic makhana 1st image.webp", link: "/plain-makhana" },
-              { name: "Sweet Makhana", desc: "A subtle sweetness crafted for guilt-free indulgence.", img: "/makhana-product-image/Sweet Makhana 1st image.webp", link: "/sweet-makhana" },
-              { name: "Fusion Makhana", desc: "Modern flavors designed for a premium experience.", img: "/makhana-product-image/Fusion Spicy makhana 1st image.webp", link: "/fusion-makhana" },
-              { name: "Modern Savory Makhana", desc: "Light, crunchy and perfectly roasted for daily healthy snacking.", img: "/makhana-product-image/Modern Spicy Makhana 1st image.png", link: "/modern-makhana" },
-            ].map((item, index) => (
-              <div key={index} data-aos="fade-up" data-aos-delay={index * 100} className="group">
-                <div className="rounded-3xl bg-white/80 backdrop-blur-xl shadow-sm hover:shadow-xl transition-all duration-500 p-2">
-                  <div className="overflow-hidden rounded-2xl">
-                    <Image
-                      src={item.img}
-                      alt={item.name}
-                      width={400}
-                      height={400}
-                      className="w-full h-60 object-contain p-2 transition duration-700 ease-out group-hover:scale-[1.05]"
+                    <ArrowRight
+                      size={13}
+                      className="text-[#8E3B0E] shrink-0 group-hover:translate-x-0.5 transition-transform"
                     />
-                  </div>
+                  </Link>
+                </div>
 
-                  <div className="mt-6 px-2">
-                    <h3 className="text-lg font-semibold text-gray-900 tracking-tight">{item.name}</h3>
-                    <p className="text-sm text-gray-500 mt-2 leading-relaxed">{item.desc}</p>
-                    <Link href={item.link}>
-                      <button className="mt-6 w-full py-3 rounded-xl text-sm font-medium bg-gray-900 text-white hover:bg-gray-800 transition-all duration-300 flex items-center justify-center gap-2 cursor-pointer">
-                        Explore Product
-                        <span className="transition-transform duration-300 group-hover:translate-x-1">→</span>
-                      </button>
-                    </Link>
-                  </div>
+                {/* 5 Square Nutrition Highlight Tiles */}
+                <div className="grid grid-cols-2 min-[380px]:grid-cols-3 min-[560px]:grid-cols-5 gap-2 pt-0.5">
+                  {buyBoxTrustTiles.map((item) => {
+                    const TileIcon = item.icon;
+                    return (
+                      <div
+                        key={item.label}
+                        className="rounded-xl bg-[#F4EAD9]/80 border border-[#EADBC8] py-2.5 px-1.5 flex flex-col items-center justify-center text-center gap-1"
+                      >
+                        <TileIcon size={16} strokeWidth={1.75} className="text-[#8E3B0E]" />
+                        <span className="text-[10.5px] font-semibold text-[#2D1B16] leading-tight">
+                          {item.label}
+                        </span>
+                      </div>
+                    );
+                  })}
                 </div>
               </div>
-            ))}
+            </div>
           </div>
         </div>
       </section>
 
-      {/* FAQ SECTION */}
-      <section className="bg-linear-to-b from-white to-gray-50 py-16 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-4xl mx-auto">
-          <h2 className="text-3xl md:text-4xl font-bold text-center text-gray-900 mb-10">
-            Frequently Asked Questions – Makhana
-          </h2>
+      {/* SECTION 2: TABBED PRODUCT OVERVIEW CARD */}
+      <section
+        className="py-12 sm:py-16 px-4 sm:px-6 lg:px-8 border-b border-[#E2CEB4]"
+        style={{
+          background: "linear-gradient(180deg, #EFE0CB 0%, #F7EBDC 100%)",
+        }}
+      >
+        <div className="max-w-6xl mx-auto">
+          <div className="bg-[#FFFFFF] border border-[#E2CEB4] rounded-[24px] shadow-[0_18px_42px_rgba(92,34,8,0.09)] overflow-hidden">
+            {/* Interactive Tab Strip */}
+            <div className="px-4 pt-4 sm:px-7 sm:pt-5 border-b border-[#EFE3D4] flex flex-wrap gap-1.5 sm:gap-2 bg-[#FFFFFF]">
+              {productDetailTabs.map((tab) => {
+                const isSelected = activeInfoTab === tab.id;
+                return (
+                  <button
+                    type="button"
+                    key={tab.id}
+                    onClick={() => setActiveInfoTab(tab.id)}
+                    className={`px-4 sm:px-5 py-2.5 rounded-t-xl text-[12.5px] sm:text-[13px] transition-all duration-200 cursor-pointer ${
+                      isSelected
+                        ? "bg-[#5C2208] text-[#FFFFFF] font-semibold shadow-2xs"
+                        : "bg-[#F6EFE6] hover:bg-[#EFE2D3] text-[#4E3B30] font-medium"
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                );
+              })}
+            </div>
 
-          <div className="space-y-4">
-            {faqs.map((faq, index) => (
-              <div key={index} className="border border-gray-200 rounded-2xl shadow-sm bg-white transition hover:shadow-md">
-                <button
-                  onClick={() => toggleFAQ(index)}
-                  className="w-full flex justify-between items-center text-left p-5 cursor-pointer"
-                >
-                  <span className="font-semibold text-gray-800">{faq.question}</span>
-                  <ChevronDown className={`transition-transform duration-300 ${openIndex === index ? "rotate-180" : ""}`} />
-                </button>
-                <div className={`px-5 overflow-hidden transition-all duration-300 ${openIndex === index ? "max-h-40 pb-5" : "max-h-0"}`}>
-                  <p className="text-gray-600 text-sm leading-relaxed">{faq.answer}</p>
+            {/* Tab Content & Wooden Makhana Bowl Grid */}
+            <div className="p-6 sm:p-8 lg:py-9 lg:pl-8 lg:pr-5 grid grid-cols-1 lg:grid-cols-12 xl:grid-cols-[minmax(0,1.38fr)_minmax(0,0.9fr)_260px] gap-6 sm:gap-7 items-center">
+              <div className="lg:col-span-7 xl:col-span-1 space-y-3">
+                <h2 className="font-serif text-[21px] sm:text-[24px] font-bold text-[#2D1B16]">
+                  {currentTabData.heading}
+                </h2>
+                <p className="text-[13.5px] sm:text-[14.5px] text-[#4E3B30] leading-relaxed">
+                  {currentTabData.body}
+                </p>
+                {currentTabData.secondaryNote && (
+                  <p className="text-[13px] sm:text-[13.5px] text-[#6B5649] leading-relaxed">
+                    {currentTabData.secondaryNote}
+                  </p>
+                )}
+
+                {currentTabData.facts.length > 0 && (
+                  <div className="grid grid-cols-2 min-[560px]:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4 gap-2.5 pt-2">
+                    {currentTabData.facts.map((fact) => (
+                      <div
+                        key={fact.label}
+                        className="rounded-xl bg-[#FAF2E7] border border-[#EADBC8] px-3 py-2.5"
+                      >
+                        <span className="block text-[10px] font-semibold uppercase tracking-wider text-[#8E3B0E]">
+                          {fact.label}
+                        </span>
+                        <span className="block font-serif text-[13.5px] sm:text-[14.5px] font-bold text-[#2D1B16] mt-0.5 leading-snug">
+                          {fact.value}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <div className="lg:col-span-5 xl:col-span-1">
+                <div className="bg-[#FAF1E4] border border-[#EADBC8] rounded-2xl p-4 sm:p-5">
+                  <h3 className="font-sans text-[13.5px] font-bold text-[#762B18] mb-3.5">
+                    Key Highlights
+                  </h3>
+                  <ul className="space-y-2.5">
+                    {currentTabData.highlights.map((point) => (
+                      <li
+                        key={point}
+                        className="flex items-center gap-2.5 text-[12.5px] sm:text-[13px] font-medium text-[#2D1B16]"
+                      >
+                        <span className="w-5 h-5 rounded-full bg-[#B94720]/15 text-[#B94720] flex items-center justify-center shrink-0">
+                          <Check size={12} strokeWidth={2.5} />
+                        </span>
+                        <span>{point}</span>
+                      </li>
+                    ))}
+                  </ul>
                 </div>
               </div>
-            ))}
+
+              <div className="hidden xl:flex xl:col-span-1 items-center justify-center">
+                <Image
+                  src="/plain-overview-bowl-v2.png"
+                  alt="Slow-roasted Nirvana Nuts Plain Classic Makhana served in a carved wooden bowl"
+                  width={852}
+                  height={754}
+                  unoptimized
+                  className="w-full max-w-[240px] xl:max-w-[280px] h-auto object-contain select-none mix-blend-multiply"
+                />
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* REVIEWS SECTION */}
-      <section className="relative py-28 bg-linear-to-b from-amber-50 via-orange-50 to-yellow-50 overflow-hidden">
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-125 h-62.5 bg-amber-300/40 blur-[120px] rounded-full"></div>
+      {/* SECTION 3: WHY CHOOSE PLAIN CLASSIC MAKHANA (DARK ROASTED COCOA & GOLD) */}
+      <section
+        className="relative py-14 sm:py-18 lg:py-20 px-4 sm:px-6 lg:px-8 border-b border-[#6A351A] overflow-hidden"
+        style={{
+          background:
+            "linear-gradient(180deg, #4A1E09 0%, #3E1807 58%, #52220B 100%)",
+        }}
+      >
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -bottom-24 right-1/4 w-96 h-96 rounded-full bg-[#F6BD35]/10 blur-3xl z-0"
+        />
+        <div className="relative z-10 max-w-6xl mx-auto">
+          <div className="text-center max-w-2xl mx-auto mb-10 sm:mb-12" data-aos="fade-up">
+            <div className="inline-flex items-center justify-center gap-3 mb-2.5">
+              <span className="h-px w-10 sm:w-14 bg-[#F6BD35]/60" />
+              <span className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#F6BD35]">
+                Pure Nutrition
+              </span>
+              <span className="h-px w-10 sm:w-14 bg-[#F6BD35]/60" />
+            </div>
 
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-          <div className="text-center mb-16">
-            <p data-aos="fade-up" className="text-sm font-semibold tracking-widest text-amber-600 uppercase mb-3">Customer Reviews</p>
-            <h2 data-aos="fade-up" data-aos-delay="100" className="text-4xl md:text-5xl font-bold text-amber-800 tracking-tight">
-              Loved by Healthy Snack Lovers
+            <h2 className="font-serif text-[28px] sm:text-[36px] lg:text-[40px] font-bold text-[#FFFFFF] tracking-tight leading-tight">
+              Why Choose{" "}
+              <span className="italic text-[#F6BD35]">Plain Classic Makhana?</span>
             </h2>
-            <p data-aos="fade-up" data-aos-delay="200" className="text-amber-700/80 mt-4">Real feedback from customers who trust our premium makhana</p>
+
+            <p className="mt-3 text-[13.5px] sm:text-[15px] text-[#F6EBDD]/85 leading-relaxed">
+              From direct Mithila lotus pond harvesting to multi-stage optical grading and slow oil-free roasting — every pack delivers clean, dependable nutrition.
+            </p>
           </div>
 
-          <div className="grid md:grid-cols-1 lg:grid-cols-3 gap-8">
-            {[
-              { name: "Vishal Prajapati", review: "Very fresh and crunchy makhana. Perfect for evening snacks. Quality is clearly premium." },
-              {
-                name: "Varsha",
-                review: "I switched from chips to makhana and this is the best brand I’ve tried. Clean and tasty.",
-              },
-              {
-                name: "Harsh Sharma",
-                review: "Packaging is great and product quality is consistent. Highly recommended for fitness diet.",
-              },
-            ].map((item, index) => (
-              <div
-                key={index}
-                data-aos="fade-up"
-                data-aos-delay={index * 120}
-                className="group"
-              >
-                {/* Card */}
-                <div className="h-full rounded-3xl bg-white/70 backdrop-blur-xl border border-amber-100 shadow-md hover:shadow-xl transition-all duration-500 p-8 flex flex-col">
-                  {/* 👤 Name FIRST */}
-                  <p className="text-sm font-semibold text-amber-800 mb-1">
-                    {item.name}
-                  </p>
-
-                  <p className="text-xs text-amber-600 mb-4">
-                    Verified Buyer
-                  </p>
-
-                  {/* ⭐ rating */}
-                  <div className="text-amber-500 text-lg mb-4">
-                    ★★★★★
+          <div className="grid grid-cols-1 min-[560px]:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-5">
+            {featureHighlights.map((item, idx) => {
+              const FeatIcon = item.icon;
+              return (
+                <div
+                  key={item.title}
+                  data-aos="fade-up"
+                  data-aos-delay={idx * 60}
+                  className="bg-[#FFFFFF]/8 backdrop-blur-sm border border-[#F6BD35]/22 rounded-[22px] p-5 sm:p-6 shadow-[0_14px_32px_rgba(18,6,1,0.24)] hover:bg-[#FFFFFF]/12 hover:border-[#F6BD35]/60 hover:-translate-y-0.5 transition-all duration-300 group flex flex-col justify-between"
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-2 mb-4">
+                      <div className="w-11 h-11 rounded-full bg-[#F6BD35]/15 border border-[#F6BD35]/35 text-[#F6BD35] group-hover:bg-[#F6BD35] group-hover:text-[#2D1B16] flex items-center justify-center transition-colors duration-300">
+                        <FeatIcon size={19} strokeWidth={1.85} />
+                      </div>
+                      <span className="px-2.5 py-0.5 rounded-full bg-[#FFFFFF]/10 border border-[#F6BD35]/20 text-[10px] font-semibold uppercase tracking-wider text-[#F6BD35]">
+                        {item.tag}
+                      </span>
+                    </div>
+                    <h3 className="font-serif text-[18px] font-bold text-[#FFFFFF] mb-2 leading-snug">
+                      {item.title}
+                    </h3>
+                    <p className="text-[13px] text-[#F6EBDD]/88 leading-relaxed">
+                      {item.desc}
+                    </p>
                   </div>
 
-                  {/* 💬 review */}
-                  <p className="text-gray-700 text-sm leading-relaxed">
-                    “{item.review}”
+                  <div className="mt-5 pt-3 border-t border-[#F6BD35]/15 flex items-center justify-between text-[11px] font-semibold text-[#F6BD35]">
+                    <span>{item.footerLabel}</span>
+                    <span className="w-5 h-[2px] rounded-full bg-[#F6BD35]/70 group-hover:w-8 transition-all duration-300" />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          <div className="mt-8 sm:mt-10 rounded-2xl bg-[#FFFFFF]/7 border border-[#F6BD35]/22 px-5 py-4 flex flex-col lg:flex-row items-center justify-between gap-4">
+            <div className="flex flex-wrap items-center justify-center lg:justify-start gap-x-6 gap-y-2 text-[12.5px] sm:text-[13px] text-[#F6EBDD]">
+              <span className="inline-flex items-center gap-2">
+                <CheckCircle2 size={15} className="text-[#F6BD35]" />
+                Direct Farmer Network
+              </span>
+              <span className="inline-flex items-center gap-2">
+                <CheckCircle2 size={15} className="text-[#F6BD35]" />
+                Oil-Free Slow Roasting
+              </span>
+              <span className="inline-flex items-center gap-2">
+                <CheckCircle2 size={15} className="text-[#F6BD35]" />
+                Batch Moisture Tested (&lt; 5%)
+              </span>
+            </div>
+
+            <Link
+              href="/contact-us"
+              className="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-[#F6BD35] hover:bg-[#e5aa25] text-[#2D1B16] text-[12.5px] font-bold transition-colors shrink-0"
+            >
+              <span>Bulk &amp; Wholesale Quotes</span>
+              <ArrowRight size={14} strokeWidth={2.2} />
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* EXPLORE OTHER FLAVORS */}
+      <section className="py-10 sm:py-12 px-4 sm:px-6 lg:px-8 bg-[#FFFDF9] border-b border-[#E8D9C7]">
+        <div className="max-w-5xl mx-auto">
+          <div className="text-center max-w-xl mx-auto mb-7 sm:mb-8" data-aos="fade-up">
+            <div className="inline-flex items-center justify-center gap-3 mb-2">
+              <span className="h-px w-8 sm:w-12 bg-[#D4A45A]" />
+              <span className="text-[10.5px] sm:text-[11px] font-semibold uppercase tracking-[0.22em] text-[#762B18]">
+                Complete Range
+              </span>
+              <span className="h-px w-8 sm:w-12 bg-[#D4A45A]" />
+            </div>
+
+            <h2 className="font-serif text-[26px] sm:text-[32px] lg:text-[34px] font-bold text-[#2D1B16] tracking-tight">
+              Explore More{" "}
+              <span className="italic text-[#8E3B0E]">Products</span>
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-1 min-[540px]:grid-cols-2 xl:grid-cols-4 gap-3.5 sm:gap-4">
+            {relatedFlavors.map((item, idx) => (
+              <div
+                key={item.name}
+                data-aos="fade-up"
+                data-aos-delay={idx * 60}
+                className="group bg-[#FFFDF8] border border-[#E6D3BC] rounded-[18px] p-2.5 shadow-[0_6px_18px_rgba(92,34,8,0.05)] hover:border-[#C78F52] hover:shadow-[0_12px_26px_rgba(92,34,8,0.09)] transition-all duration-300 flex flex-col"
+              >
+                <div className="relative aspect-square rounded-[13px] overflow-hidden bg-[#FAF1E4]">
+                  <Image
+                    src={item.img}
+                    alt={item.name}
+                    fill
+                    unoptimized
+                    sizes="(max-width: 640px) 92vw, (max-width: 1024px) 45vw, 220px"
+                    className="object-cover object-center group-hover:scale-105 transition-transform duration-700"
+                  />
+                </div>
+
+                <div className="px-2 pt-3 pb-1.5 flex flex-col flex-1">
+                  <h3 className="font-serif text-[15.5px] font-bold text-[#2D1B16] leading-snug">
+                    {item.name}
+                  </h3>
+                  <p className="text-[11.5px] text-[#5E4A3E] mt-1 leading-relaxed flex-1">
+                    {item.desc}
                   </p>
+                  <Link
+                    href={item.link}
+                    className={`mt-3 w-full py-2 px-3 rounded-full text-[12px] font-semibold transition-all duration-200 flex items-center justify-center gap-1.5 ${
+                      item.current
+                        ? "bg-[#F6EBDD] border border-[#DFC4A6] text-[#762B18]"
+                        : "bg-[#762B18] hover:bg-[#5C2208] text-[#FFFFFF]"
+                    }`}
+                  >
+                    <span>{item.current ? "Viewing Now" : "Explore Product"}</span>
+                    <ArrowRight size={13} />
+                  </Link>
                 </div>
               </div>
             ))}
           </div>
+        </div>
+      </section>
 
-          {/* 🔥 Bottom Rating Summary */}
-          <div
-            data-aos="fade-up"
-            data-aos-delay="300"
-            className="mt-16 text-center"
-          >
-            <p className="text-lg font-semibold text-amber-800">
-              ⭐ 4.8/5 Average Rating
-            </p>
-            <p className="text-sm text-amber-700/80 mt-1">
-              Based on 1,200+ verified customer reviews
-            </p>
+      {/* VERIFIED CUSTOMER REVIEWS */}
+      <section
+        className="py-12 sm:py-16 px-4 sm:px-6 lg:px-10 border-b border-[#DECBB3]"
+        style={{
+          background: "linear-gradient(180deg, #EFE0CB 0%, #F7EBDC 100%)",
+        }}
+      >
+        <div className="max-w-7xl mx-auto">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-10" data-aos="fade-up">
+            <div>
+              <div className="inline-flex items-center gap-3 mb-2">
+                <span className="w-8 h-[2.5px] rounded-full bg-[#D4A45A]" />
+                <span className="text-[11px] sm:text-[12px] font-semibold uppercase tracking-[0.22em] text-[#762B18]">
+                  Customer Reviews
+                </span>
+              </div>
+              <h2 className="font-serif text-[28px] sm:text-[36px] font-bold text-[#2D1B16] tracking-tight">
+                Loved by Healthy{" "}
+                <span className="italic text-[#8E3B0E]">Snack Lovers</span>
+              </h2>
+            </div>
+
+            <div className="inline-flex items-center gap-3 px-4 py-2.5 rounded-2xl bg-[#FAF2E7] border border-[#EADBC8] self-start lg:self-end">
+              <div className="flex items-center gap-0.5">
+                {[...Array(5)].map((_, i) => (
+                  <Star
+                    key={i}
+                    size={14}
+                    className="fill-[#E5A93B] text-[#E5A93B]"
+                  />
+                ))}
+              </div>
+              <span className="text-[13px] font-bold text-[#2D1B16]">
+                4.8 / 5
+              </span>
+              <span className="text-[12px] text-[#75665D]">
+                (1,200+ Reviews)
+              </span>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+            {customerReviews.map((item, index) => (
+              <div
+                key={item.name}
+                data-aos="fade-up"
+                data-aos-delay={index * 70}
+                className="bg-[#FFFFFF] border border-[#E2CEB4] rounded-[22px] p-6 shadow-[0_10px_26px_rgba(92,34,8,0.07)] flex flex-col justify-between"
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-2 mb-4">
+                    <div className="flex items-center gap-0.5">
+                      {[...Array(5)].map((_, i) => (
+                        <Star
+                          key={i}
+                          size={14}
+                          className="fill-[#E5A93B] text-[#E5A93B]"
+                        />
+                      ))}
+                    </div>
+                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#EEF7E6] text-[#4C731D] text-[11px] font-semibold">
+                      <CheckCircle2 size={11} />
+                      Verified Buyer
+                    </span>
+                  </div>
+
+                  <p className="text-[13.5px] text-[#4E3B30] leading-relaxed italic">
+                    &ldquo;{item.review}&rdquo;
+                  </p>
+                </div>
+
+                <div className="mt-5 pt-4 border-t border-[#E8D9C7] flex items-center gap-3">
+                  <span className="w-9 h-9 rounded-full bg-[#8E3B0E] text-[#FFFFFF] font-serif font-bold text-[14px] flex items-center justify-center shrink-0">
+                    {item.initial}
+                  </span>
+                  <div>
+                    <p className="font-serif text-[15px] font-bold text-[#2D1B16] leading-tight">
+                      {item.name}
+                    </p>
+                    <p className="text-[11px] text-[#75665D]">
+                      Plain Classic Customer
+                    </p>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* FREQUENTLY ASKED QUESTIONS */}
+      <section className="relative bg-[#FFF9F2] py-10 sm:py-12 px-4 sm:px-6 lg:px-8 border-b border-[#E8D9C7] overflow-x-clip">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-24 -right-24 w-96 h-96 rounded-full bg-[#F6BD35]/10 blur-3xl z-0"
+        />
+
+        <div className="relative z-10 max-w-4xl mx-auto">
+          <div className="text-center max-w-xl mx-auto mb-6 sm:mb-7" data-aos="fade-up">
+            <div className="inline-flex items-center justify-center gap-3 mb-2">
+              <span className="h-px w-8 sm:w-12 bg-[#D4A45A]" />
+              <span className="text-[10.5px] sm:text-[11px] font-semibold uppercase tracking-[0.22em] text-[#762B18]">
+                Got Questions?
+              </span>
+              <span className="h-px w-8 sm:w-12 bg-[#D4A45A]" />
+            </div>
+
+            <h2 className="font-serif text-[26px] sm:text-[32px] lg:text-[34px] font-bold tracking-tight text-[#2D1B16]">
+              Frequently Asked{" "}
+              <span className="text-[#762B18]">Questions</span>
+            </h2>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-center gap-2 mb-5 sm:mb-6">
+            {faqCategories.map((cat) => {
+              const isSelected = faqCategory === cat;
+              return (
+                <button
+                  key={cat}
+                  type="button"
+                  onClick={() => handleFaqCategoryChange(cat)}
+                  className={`px-3.5 py-1.5 rounded-full text-[12px] sm:text-[12.5px] font-semibold border transition-all duration-200 cursor-pointer ${
+                    isSelected
+                      ? "bg-[#762B18] border-[#762B18] text-[#FFFFFF] shadow-[0_6px_14px_rgba(118,43,24,0.18)]"
+                      : "bg-[#FFFFFF]/90 border-[#E8D9C7] text-[#5E4A3E] hover:border-[#B94720]/55 hover:text-[#762B18]"
+                  }`}
+                >
+                  {cat}
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="space-y-2.5 sm:space-y-3">
+            {filteredFaqs.map((faq, index) => {
+              const isOpen = openIndex === index;
+              const numLabel = String(index + 1).padStart(2, "0");
+
+              return (
+                <div
+                  key={faq.question}
+                  className={`rounded-2xl border overflow-hidden transition-all duration-300 ${
+                    isOpen
+                      ? "bg-[#FFFFFF] border-[#B94720]/70 shadow-[0_12px_26px_rgba(118,43,24,0.08)]"
+                      : "bg-[#FFFFFF]/90 border-[#E8D9C7] hover:border-[#B94720]/50 hover:bg-[#FFFFFF]"
+                  }`}
+                >
+                  <button
+                    type="button"
+                    onClick={() => toggleFAQ(index)}
+                    aria-expanded={isOpen}
+                    className="w-full flex items-center justify-between gap-3.5 text-left px-4 py-3.5 sm:px-5 sm:py-3.5 cursor-pointer"
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <span
+                        className={`w-7 h-7 rounded-lg text-[11.5px] font-bold flex items-center justify-center shrink-0 transition-colors duration-300 ${
+                          isOpen
+                            ? "bg-[#762B18] text-[#FFFFFF]"
+                            : "bg-[#F6EBDD] text-[#8E3B0E] border border-[#E8D5C1]"
+                        }`}
+                      >
+                        {numLabel}
+                      </span>
+                      <span className="font-sans text-[14px] sm:text-[15px] font-semibold text-[#2D1B16] tracking-[-0.01em] leading-snug">
+                        {faq.question}
+                      </span>
+                    </div>
+
+                    <div className="flex items-center gap-2 shrink-0">
+                      <span
+                        className={`hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full text-[10.5px] font-medium border transition-colors ${
+                          isOpen
+                            ? "bg-[#F6EBDD] border-[#DFC4A6] text-[#762B18]"
+                            : "bg-[#FFF8EF] border-[#EBD8C3] text-[#75665D]"
+                        }`}
+                      >
+                        {faq.tag}
+                      </span>
+
+                      <span
+                        className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 transition-all duration-300 ${
+                          isOpen
+                            ? "bg-[#762B18] text-[#FFFFFF] rotate-45"
+                            : "bg-[#FFF8EF] border border-[#E8D9C7] text-[#75665D]"
+                        }`}
+                      >
+                        <Plus size={13} strokeWidth={2.2} />
+                      </span>
+                    </div>
+                  </button>
+
+                  <div
+                    className={`transition-all duration-300 ease-in-out overflow-hidden ${
+                      isOpen
+                        ? "max-h-[260px] border-t border-[#F0E2D2]"
+                        : "max-h-0"
+                    }`}
+                  >
+                    <div className="px-4 py-3.5 sm:px-5 sm:py-4 bg-gradient-to-br from-[#FFFDF9] to-[#F7EBDD]/40">
+                      <p className="text-[#5E4A3E] font-normal text-[13px] sm:text-[14px] leading-relaxed pl-3 border-l-2 border-[#E5A922]">
+                        {faq.answer}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
       </section>
@@ -873,27 +1351,32 @@ export default function PlainMakhanaPage() {
           __html: JSON.stringify({
             "@context": "https://schema.org/",
             "@type": "Product",
-            name: product?.name || "Plain Makhana",
-            image: ["/plain-makhana-nirvana-nuts.avif"],
+            name: product?.name || "Plain Classic Makhana",
+            image: [
+              "https://www.nirvananuts.in/makhana-product-image/plain%20classic%20makhana%201st%20image.webp",
+            ],
             description: product?.description || "Premium quality fox nuts",
             brand: {
               "@type": "Brand",
-              name: "Nirvana Nuts"
+              name: "Nirvana Nuts",
             },
             offers: {
               "@type": "Offer",
               priceCurrency: "INR",
               price: String(discountedPrice || "199"),
-              availability: product?.inStock ? "https://schema.org/InStock" : "https://schema.org/OutOfStock"
+              availability: product?.inStock
+                ? "https://schema.org/InStock"
+                : "https://schema.org/OutOfStock",
+              url: "https://www.nirvananuts.in/plain-makhana",
             },
             aggregateRating: {
               "@type": "AggregateRating",
               ratingValue: "4.8",
-              reviewCount: "1200"
-            }
-          })
+              reviewCount: "1200",
+            },
+          }),
         }}
       />
-    </div>
+    </main>
   );
 }

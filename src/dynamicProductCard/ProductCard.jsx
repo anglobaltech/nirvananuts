@@ -1,22 +1,26 @@
 "use client";
 
 import Image from "next/image";
-import { ShoppingCart, Heart, Tag, Zap, CheckCircle } from "lucide-react";
+import { ShoppingCart, Heart, Zap, Star } from "lucide-react";
 import {
   addToWishlist,
   removeFromWishlist,
   subscribeWishlist,
 } from "@/customerService/wishlistService";
+import { addItemToCart } from "@/customerService/cartService";
 import { useEffect, useState, useMemo } from "react";
 import { useRouter } from "next/navigation";
-import { doc, getDoc, setDoc } from "firebase/firestore";
-import { auth, db } from "@/lib/firebase";
+import { auth } from "@/lib/firebase";
 import { toast } from "react-toastify";
 
 export default function ProductCard({ product }) {
   if (!product) return null;
   const router = useRouter();
-  let displayImage = product?.mainImage || "/placeholder.png";
+  const rawName = product?.name || "Nirvana Nuts";
+  const displayName = rawName.toLowerCase().includes("modern")
+    ? "Modern Spicy Makhana"
+    : rawName;
+  let displayImage = product?.mainImage || "/nirvana-logo.avif";
   if (product?.name) {
     const nameStr = product.name.toLowerCase();
     if (nameStr.includes("plain")) {
@@ -90,6 +94,48 @@ export default function ProductCard({ product }) {
     return tiers.find((t) => t && Number(t.qty || 0) > quantity);
   }, [tiers, quantity]);
 
+  const rawMrp = Number(selectedWeight?.mrp || product?.mrp || 0);
+  const explicitDiscount = Number(product?.discount || 0);
+  const displayMrp =
+    rawMrp > priceAfterTier
+      ? Math.round(rawMrp)
+      : explicitDiscount > 0 && explicitDiscount < 90
+      ? Math.round(priceAfterTier / (1 - explicitDiscount / 100))
+      : Math.max(priceAfterTier + 50, Math.ceil((priceAfterTier * 1.15) / 50) * 50 - 1);
+  const displayDiscountPercent =
+    tierDiscountPercent > 0
+      ? Math.round(tierDiscountPercent)
+      : explicitDiscount > 0
+      ? Math.round(explicitDiscount)
+      : displayMrp > priceAfterTier
+      ? Math.round(((displayMrp - priceAfterTier) / displayMrp) * 100)
+      : 0;
+
+  const { displayRating, displayReviewLabel } = useMemo(() => {
+    const nameKey = (product?.name || "").toLowerCase();
+    const defaultMeta = nameKey.includes("plain")
+      ? { rating: 4.9, label: "2.3k" }
+      : nameKey.includes("modern")
+      ? { rating: 4.8, label: "1.2k" }
+      : nameKey.includes("fusion")
+      ? { rating: 4.7, label: "980" }
+      : { rating: 4.8, label: "1.1k" };
+
+    const ratingVal = Number(product?.rating || defaultMeta.rating);
+    const rawCount = Number(product?.reviewCount || product?.reviewsCount || 0);
+    const label =
+      rawCount > 0
+        ? rawCount >= 1000
+          ? `${(rawCount / 1000).toFixed(1)}k`
+          : String(rawCount)
+        : defaultMeta.label;
+
+    return {
+      displayRating: ratingVal.toFixed(1),
+      displayReviewLabel: label,
+    };
+  }, [product?.name, product?.rating, product?.reviewCount, product?.reviewsCount]);
+
   useEffect(() => {
     const unsub = subscribeWishlist((items) => {
       const exists = items.some(
@@ -110,7 +156,7 @@ export default function ProductCard({ product }) {
         await addToWishlist({
           id: product.docId,
           docId: product.docId,
-          title: product.name,
+          title: displayName,
           description: product.description,
           image: displayImage,
           mainImage: displayImage,
@@ -125,22 +171,15 @@ export default function ProductCard({ product }) {
       }
     } catch (error) {
       console.error("Wishlist error:", error);
+      toast.error("Failed to update wishlist");
     }
   };
 
   const handleAction = async (type) => {
     try {
-      const user = auth.currentUser;
-
-      if (!user) {
-        toast.error("Please login first");
-        router.push("/login");
-        return;
-      }
-
       const item = {
         docId: product.docId,
-        name: product.name,
+        name: displayName,
         mainImage: displayImage,
         selectedWeight: selectedWeight?.label,
         price: Number(selectedWeight.price),
@@ -149,39 +188,19 @@ export default function ProductCard({ product }) {
       };
 
       if (type === "cart") {
-        const cartRef = doc(db, "carts", user.uid);
-        const cartSnap = await getDoc(cartRef);
-
-        let existingItems = [];
-        if (cartSnap.exists()) {
-          existingItems = cartSnap.data().items || [];
-        }
-
-        const existingItemIndex = existingItems.findIndex(
-          (cartItem) => cartItem.docId === item.docId && cartItem.selectedWeight === item.selectedWeight
-        );
-
-        let updatedItems;
-        if (existingItemIndex > -1) {
-          updatedItems = [...existingItems];
-          updatedItems[existingItemIndex].qty += item.qty;
-        } else {
-          updatedItems = [...existingItems, item];
-        }
-
-        await setDoc(cartRef, { items: updatedItems }, { merge: true });
+        await addItemToCart(item);
         toast.success("Item added to cart successfully!");
       }
 
       if (type === "buyNow") {
         const checkoutPayload = {
           items: [item],
-          checkoutSource: "buyNow"
+          checkoutSource: "buyNow",
         };
 
         sessionStorage.setItem("directCheckoutItem", JSON.stringify(checkoutPayload));
         toast.success("Redirecting to checkout...");
-        window.location.href = "/customer/cart";
+        router.push("/cart");
       }
     } catch (error) {
       console.error("Action Error:", error);
@@ -190,51 +209,102 @@ export default function ProductCard({ product }) {
   };
 
   return (
-    <div className="relative bg-white rounded-3xl overflow-hidden shadow-sm hover:shadow-md transition-all duration-300 border border-gray-100 flex flex-col w-full max-w-[340px] mx-auto h-full">
-
-      <div className="relative aspect-[4/3] w-full overflow-hidden shrink-0 bg-stone-50">
+    <div className="group relative bg-[#FFFFFF] rounded-[22px] overflow-hidden shadow-[0_6px_22px_rgba(45,27,22,0.06)] hover:shadow-[0_14px_32px_rgba(45,27,22,0.11)] transition-all duration-300 border border-[#E8D9C7]/90 flex flex-col w-full max-w-[298px] mx-auto h-full font-sans">
+      {/* Compact Zoomed-Out Product Visual with Ambient Color Fill */}
+      <div className="relative aspect-[1.22/1] w-full overflow-hidden shrink-0 bg-[#F6EBDD]">
         <Image
           src={displayImage}
-          alt={product?.name}
+          alt=""
+          aria-hidden="true"
           fill
-          className="object-contain p-6"
-          priority
+          sizes="(max-width: 640px) 90vw, (max-width: 1140px) 45vw, 300px"
+          className="object-cover object-center scale-125 blur-xl opacity-90 pointer-events-none"
         />
-        
-        <button 
-          onClick={handleWishlist}
-          className="absolute top-4 right-4 cursor-pointer bg-white/90 backdrop-blur-md p-2 rounded-full shadow-sm hover:scale-110 transition-transform duration-300 z-10"
+        <div
+          className="absolute inset-0 z-[1]"
+          style={{
+            WebkitMaskImage:
+              "linear-gradient(90deg, transparent 0%, #000 5%, #000 95%, transparent 100%)",
+            maskImage:
+              "linear-gradient(90deg, transparent 0%, #000 5%, #000 95%, transparent 100%)",
+          }}
         >
-          <Heart size={18} className={wish ? "text-red-500 fill-red-500" : "text-gray-400 hover:text-red-400"} />
+          <Image
+            src={displayImage}
+            alt={product?.name || "Nirvana Nuts Makhana"}
+            fill
+            sizes="(max-width: 640px) 90vw, (max-width: 1140px) 45vw, 300px"
+            className="object-contain object-center px-1.5 pt-1 pb-2.5 transition-transform duration-500 group-hover:scale-[1.03]"
+            priority
+          />
+        </div>
+
+        <button
+          type="button"
+          onClick={handleWishlist}
+          aria-label={wish ? "Remove from wishlist" : "Add to wishlist"}
+          className="absolute top-3 right-3 cursor-pointer bg-[#FFFFFF] w-8 h-8 rounded-full shadow-md border border-[#E8D9C7]/60 flex items-center justify-center hover:scale-105 transition-transform duration-200 z-10"
+        >
+          <Heart
+            size={16}
+            strokeWidth={1.8}
+            className={wish ? "text-[#E61E25] fill-[#E61E25]" : "text-[#2D1B16]"}
+          />
         </button>
 
         {isOutOfStock && (
-          <div className="absolute top-4 left-4 bg-red-500/90 backdrop-blur-md text-white text-[10px] font-black px-3 py-1.5 rounded-full uppercase tracking-widest shadow-sm z-10">
+          <div className="absolute top-3 left-3 bg-[#E61E25] text-[#FFFFFF] text-[10px] font-bold px-3 py-0.5 rounded-full uppercase tracking-[0.06em] shadow-sm z-10">
             Out of Stock
           </div>
         )}
       </div>
 
-      <div className="p-5 flex flex-col flex-grow bg-white relative z-20 -mt-3 rounded-t-2xl">
-        <h2 className="text-lg font-black text-gray-900 leading-tight mb-1 truncate">
-          {product?.name || "Nirvana Nuts"}
-        </h2>
-        
-        <div className="h-9 overflow-hidden mb-3">
-            <p className="text-xs text-gray-500 leading-relaxed line-clamp-2">
-                {product?.description || "Premium roasted Nirvana Nuts. Nutrient-rich and perfect for a healthy crunch."}
-            </p>
+      {/* Clean White Card Content Body */}
+      <div className="p-4 pt-3.5 flex flex-col flex-grow bg-[#FFFFFF] relative z-20 -mt-2.5 rounded-t-[18px]">
+        <h3 className="font-sans text-[16px] sm:text-[17px] font-bold text-[#2D1B16] leading-snug mb-1 truncate">
+          {displayName}
+        </h3>
+
+        <p className="text-[12.5px] font-normal text-[#75665D] leading-[1.42] line-clamp-2 min-h-[35px] mb-2.5">
+          {(product?.description ||
+            "Premium roasted Nirvana Nuts. Nutrient-rich and perfect for a healthy crunch."
+          ).replace(/^["']|["']$/g, "")}
+        </p>
+
+        {/* Rating & Reviews Row matching reference */}
+        <div className="flex items-center gap-1.5 mb-2.5">
+          <div className="flex items-center gap-0.5" aria-label={`Rated ${displayRating} out of 5`}>
+            {[1, 2, 3, 4, 5].map((starIdx) => (
+              <Star
+                key={starIdx}
+                size={13}
+                strokeWidth={1.6}
+                className="fill-[#F08A1A] text-[#F08A1A]"
+              />
+            ))}
+          </div>
+          <span className="text-[13px] font-bold text-[#2D1B16] leading-none">
+            {displayRating}
+          </span>
+          <span className="text-[12px] font-normal text-[#75665D] leading-none">
+            ({displayReviewLabel})
+          </span>
         </div>
 
+        {/* Weight Variant Pills */}
         <div className="flex flex-wrap gap-1.5 mb-3">
           {weightVariants.map((v) => (
             <button
               key={v.label}
-              onClick={() => { setSelectedWeight(v); setQuantity(1); }}
-              className={`px-3 py-1.5 rounded-xl text-[10px] font-bold transition-all duration-300 border ${
+              type="button"
+              onClick={() => {
+                setSelectedWeight(v);
+                setQuantity(1);
+              }}
+              className={`px-3 py-1 rounded-xl text-[12px] font-bold transition-all duration-200 border cursor-pointer ${
                 selectedWeight?.label === v.label
-                  ? "bg-gray-900 text-white border-gray-900 shadow-md shadow-gray-900/20"
-                  : "bg-gray-50 text-gray-500 border-gray-200 hover:border-gray-400 hover:bg-gray-100"
+                  ? "bg-[#5A1E08] text-[#FFFFFF] border-[#5A1E08] shadow-xs"
+                  : "bg-[#FFFFFF] text-[#2D1B16] border-[#E8D9C7] hover:border-[#762B18]"
               }`}
             >
               {v.label}
@@ -242,81 +312,59 @@ export default function ProductCard({ product }) {
           ))}
         </div>
 
-        <div className="flex justify-between items-center mb-3 bg-gradient-to-r from-orange-50 to-amber-50 px-4 py-2 rounded-2xl border border-orange-100/50">
-          <div>
-            <span className="block text-[9px] font-bold text-orange-600/70 uppercase tracking-wider mb-0.5">Rate</span>
-            <div className="flex items-baseline gap-1.5">
-              <span className="text-2xl font-black text-gray-900 tracking-tight">₹{priceAfterTier}</span>
-              {tierDiscountPercent > 0 && <span className="text-[11px] font-medium text-gray-400 line-through">₹{basePrice}</span>}
-            </div>
-          </div>
-          <div className="text-right border-l border-orange-200/50 pl-4">
-            <span className="block text-[9px] font-bold text-gray-400 uppercase tracking-wider mb-0.5">Total</span>
-            <p className="text-xl font-black text-emerald-600 tracking-tight">₹{totalPayable}</p>
-          </div>
+        {/* Bold Price + Strikethrough MRP + Yellow % OFF Badge */}
+        <div className="flex items-center flex-wrap gap-2 mt-auto mb-3">
+          <span className="text-[20px] sm:text-[21px] font-bold text-[#2D1B16] tracking-tight leading-none">
+            ₹{priceAfterTier}
+          </span>
+          {displayMrp > priceAfterTier && (
+            <span className="text-[13px] font-medium text-[#8C7D74] line-through leading-none">
+              ₹{displayMrp}
+            </span>
+          )}
+          {displayDiscountPercent > 0 && (
+            <span className="inline-flex items-center rounded-md bg-[#FFE49B] text-[#4A2511] text-[10.5px] font-bold px-2 py-0.5 uppercase tracking-wide leading-tight">
+              {displayDiscountPercent}% OFF
+            </span>
+          )}
         </div>
 
-       <div className="flex items-center mb-3 h-8">
-          {isMaxDiscount ? (
-            <div className="bg-emerald-50/80 border border-emerald-100/50 px-2.5 py-1.5 rounded-lg flex items-center gap-2 w-full animate-pulse">
-              <CheckCircle size={12} className="text-emerald-600 shrink-0" />
-              <p className="text-[9px] font-bold text-emerald-700 uppercase tracking-wider truncate">Exclusive discount active 🎉</p>
-            </div>
-          ) : (nextTier && (Number(nextTier.qty || 0) - quantity > 0)) ? (
-            <div className="bg-amber-50/80 border border-amber-100/50 px-2.5 py-1.5 rounded-lg flex items-center gap-2 w-full transition-colors hover:bg-amber-100/50">
-              <Tag size={12} className="text-amber-500 shrink-0" />
-              <p className="text-[9px] font-bold text-amber-700 truncate">
-                Add <span className="text-amber-900 font-black">{Number(nextTier.qty || 0) - quantity} more</span> to activate {nextTier.discount}% OFF
-              </p>
-            </div>
-          ) : null}
-        </div>
-
-        <div className="mt-auto space-y-2">
-          <div className="flex items-center justify-between bg-gray-50 rounded-2xl p-1 border border-gray-100">
-            <button onClick={() => setQuantity(Math.max(1, quantity - 1))} className="w-10 h-8 flex items-center justify-center rounded-xl bg-white shadow-sm font-black text-gray-600 hover:text-gray-900 hover:bg-gray-50 transition-colors">-</button>
-            <span className="text-xs font-black text-gray-800 tracking-wide w-16 text-center">{quantity} Pack</span>
-            <button onClick={() => setQuantity(quantity + 1)} className="w-10 h-8 flex items-center justify-center rounded-xl bg-white shadow-sm font-black text-gray-600 hover:text-gray-900 hover:bg-gray-50 transition-colors">+</button>
-          </div>
-
-         {isOutOfStock ? (
+        {/* Full-Width Stock / Checkout Action */}
+        {isOutOfStock ? (
           <button
+            type="button"
             disabled
-            className="w-full py-3.5 rounded-2xl bg-gray-100 text-gray-400 font-bold text-xs uppercase tracking-widest cursor-not-allowed flex items-center justify-center gap-2"
+            className="w-full py-2.5 rounded-xl bg-[#EAEBEC] text-[#72767C] font-bold text-[11.5px] uppercase tracking-[0.06em] cursor-not-allowed flex items-center justify-center gap-2"
           >
-            <span className="w-2 h-2 rounded-full bg-gray-400 animate-pulse" />
-            Out Of Stock
+            <span className="w-2 h-2 rounded-full bg-[#8D9197]" />
+            <span>Out Of Stock</span>
           </button>
         ) : (
           <div className="flex items-center gap-2 w-full">
             <button
+              type="button"
               onClick={() => handleAction("cart")}
               title="Add to Cart"
-              className={`p-3.5 rounded-2xl border transition-all duration-300 relative overflow-hidden cursor-pointer active:scale-95 ${
+              aria-label="Add to Cart"
+              className={`w-10 h-10 rounded-xl border flex items-center justify-center transition-all duration-200 relative cursor-pointer active:scale-95 ${
                 isMaxDiscount
                   ? "bg-emerald-50 border-emerald-200 text-emerald-700 hover:bg-emerald-100"
-                  : "bg-white border-gray-200 text-gray-700 hover:border-gray-900 hover:text-gray-900 shadow-sm hover:shadow"
+                  : "bg-[#FFF8EF] border-[#E8D9C7] text-[#5A1E08] hover:border-[#5A1E08] hover:bg-[#F6EBDD]"
               }`}
             >
-              <ShoppingCart size={18} />
-              {isMaxDiscount && (
-                <span className="absolute -top-1 -right-1 flex h-2.5 w-2.5">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                  <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
-                </span>
-              )}
+              <ShoppingCart size={16} />
             </button>
 
             <button
+              type="button"
               onClick={() => handleAction("buyNow")}
-              className="flex-1 flex items-center justify-center gap-2 py-3.5 rounded-2xl bg-gray-900 text-white font-black text-xs uppercase tracking-widest hover:bg-amber-600 transition-all duration-300 shadow-md shadow-gray-900/20 active:scale-[0.98] cursor-pointer"
+              className="flex-1 h-10 flex items-center justify-center gap-2 rounded-xl bg-[#5A1E08] hover:bg-[#762B18] text-[#FFFFFF] font-semibold text-[12.5px] uppercase tracking-[0.06em] transition-all duration-200 shadow-sm active:scale-[0.98] cursor-pointer"
             >
-              <Zap size={14} className="fill-amber-400 text-amber-400" />
+              <Zap size={13} className="fill-[#F6BD35] text-[#F6BD35]" />
               <span>Buy Now</span>
             </button>
           </div>
         )}
-        </div>
       </div>
     </div>
   );

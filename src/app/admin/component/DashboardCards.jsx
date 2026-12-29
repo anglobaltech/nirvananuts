@@ -1,35 +1,36 @@
 "use client";
+
 import { motion } from "framer-motion";
 
-export default function DashboardCards({ title, value, icon }) {
+export default function DashboardCards({
+  title,
+  value,
+  icon,
+  iconBg = "#FAF1E6",
+  iconColor = "#9A3A18",
+}) {
   return (
     <motion.div
-      whileHover={{ y: -8, transition: { duration: 0.3 } }}
-      className="relative overflow-hidden bg-white/70 backdrop-blur-md border border-white 
-                p-6 sm:p-8 rounded-4xl sm:rounded-[2.5rem] shadow-xl shadow-black/3 
-                flex flex-col justify-between min-h-40 sm:h-44 group transition-all"
+      whileHover={{ y: -4, transition: { duration: 0.2 } }}
+      className="relative overflow-hidden bg-[#FFFFFF] border border-[#E8D9C7] hover:border-[#D4B89B] p-5 sm:p-6 rounded-2xl shadow-[0_6px_20px_rgba(45,27,22,0.04)] flex flex-col justify-between min-h-[136px] group transition-colors"
     >
-      <div className="flex justify-between items-start">
-        <div className="p-2.5 sm:p-3 bg-[#F4EDE4] rounded-xl sm:rounded-2xl text-[#2D1B0D] 
-                        group-hover:bg-[#2D1B0D] group-hover:text-white transition-colors duration-500">
+      <div className="flex justify-between items-start gap-3">
+        <div
+          className="p-2.5 rounded-xl border border-black/5 transition-transform duration-300 group-hover:scale-105"
+          style={{ backgroundColor: iconBg, color: iconColor }}
+        >
           {icon}
         </div>
-        <div className="h-1.5 w-1.5 rounded-full bg-[#8B5E3C] animate-pulse" />
+        <span className="h-2 w-2 rounded-full bg-[#1C633B]/75 mt-1" />
       </div>
 
-      <div className="space-y-1 mt-4 sm:mt-0">
-        <h2 className="text-[9px] sm:text-[10px] font-black uppercase tracking-[0.2em] sm:tracking-[0.3em] text-[#A68966]">
+      <div className="mt-4">
+        <h2 className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#75665D]">
           {title}
         </h2>
-        <p className="text-2xl sm:text-3xl font-extralight text-[#2D1B0D] tracking-tighter italic leading-none">
+        <p className="text-[26px] sm:text-[30px] font-bold text-[#2D1B16] tracking-tight leading-tight mt-1">
           {value}
         </p>
-      </div>
-      
-      {/* Ghost Icon Decor - Scale down on smaller cards */}
-      <div className="absolute -bottom-4 -right-2 sm:-bottom-6 sm:-right-4 text-7xl sm:text-9xl 
-                      opacity-[0.03] pointer-events-none group-hover:opacity-[0.07] transition-opacity duration-700">
-        {icon}
       </div>
     </motion.div>
   );

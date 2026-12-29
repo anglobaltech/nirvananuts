@@ -8,21 +8,11 @@ import {
   setDoc,
   doc,
   updateDoc,
-  serverTimestamp
+  serverTimestamp,
 } from "firebase/firestore";
-import { createUserWithEmailAndPassword } from "firebase/auth";
-import { 
-  UserPlus, 
-  ShieldCheck, 
-  UserCog, 
-  Trash2, 
-  Edit3, 
-  Mail, 
-  Lock, 
-  User,
-  X,
-  Plus
-} from "lucide-react";
+import { initializeApp, getApps } from "firebase/app";
+import { createUserWithEmailAndPassword, getAuth, signOut } from "firebase/auth";
+import { ShieldCheck, Trash2, Edit3, Mail, Lock, User, X, Plus } from "lucide-react";
 
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
@@ -33,16 +23,16 @@ export default function AdminPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [editId, setEditId] = useState(null);
-  const [isFormOpen, setIsFormOpen] = useState(false); // For mobile UX
+  const [isFormOpen, setIsFormOpen] = useState(false);
 
   const fetchAdmins = async () => {
     const snapshot = await getDocs(collection(db, "users"));
     const adminList = snapshot.docs
-      .map(doc => ({
+      .map((doc) => ({
         id: doc.id,
-        ...doc.data()
+        ...doc.data(),
       }))
-      .filter(user => user.role === "admin");
+      .filter((user) => user.role === "admin");
     setAdmins(adminList);
   };
 
@@ -51,47 +41,77 @@ export default function AdminPage() {
   }, []);
 
   const handleAddAdmin = async () => {
-    if (!name || !email || !password) {
+    if (!name.trim() || !email.trim() || !password) {
       toast.error("Please fill all fields");
       return;
     }
+    if (password.length < 6) {
+      toast.error("Password must be at least 6 characters");
+      return;
+    }
+
+    let secondaryAuth = null;
     try {
-      const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+      const secondaryApp =
+        getApps().find((app) => app.name === "AdminCreator") ||
+        initializeApp(auth.app.options, "AdminCreator");
+      secondaryAuth = getAuth(secondaryApp);
+
+      const cleanEmail = email.trim().toLowerCase();
+      const userCredential = await createUserWithEmailAndPassword(
+        secondaryAuth,
+        cleanEmail,
+        password
+      );
       await setDoc(doc(db, "users", userCredential.user.uid), {
         uid: userCredential.user.uid,
-        name,
-        email,
+        name: name.trim(),
+        email: cleanEmail,
         role: "admin",
-        createdAt: serverTimestamp()
+        createdAt: serverTimestamp(),
       });
+      await signOut(secondaryAuth);
       resetForm();
       fetchAdmins();
-      toast.success("Admin Added Successfully✅");
+      toast.success("Admin Added Successfully");
     } catch (error) {
-      toast.error(error.message);
+      if (secondaryAuth) {
+        try {
+          await signOut(secondaryAuth);
+        } catch {}
+      }
+      toast.error(error?.message || "Failed to create admin");
     }
   };
 
   const deleteAdmin = async (id, uid) => {
     if (!uid) {
-      toast.error("UID missing ❌");
+      toast.error("UID missing");
+      return;
+    }
+    if (auth.currentUser?.uid === uid) {
+      toast.error("You cannot delete your currently signed-in admin account.");
       return;
     }
     if (!confirm("Remove this admin?")) return;
 
     try {
+      const idToken = await auth.currentUser?.getIdToken();
       const res = await fetch("/apiAdmin/deleteAdmin", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ uid })
+        headers: {
+          "Content-Type": "application/json",
+          ...(idToken ? { Authorization: `Bearer ${idToken}` } : {}),
+        },
+        body: JSON.stringify({ uid }),
       });
       if (!res.ok) {
         const data = await res.json();
-        toast.error(data.error);
+        toast.error(data.error || "Failed to remove admin");
         return;
       }
       fetchAdmins();
-      toast.success("Admin Removed Successfully✅");
+      toast.success("Admin Removed Successfully");
     } catch (error) {
       toast.error("System Error");
     }
@@ -105,7 +125,7 @@ export default function AdminPage() {
     await updateDoc(doc(db, "users", id), { name, email });
     resetForm();
     fetchAdmins();
-    toast.success("Admin Updated Successfully✅");
+    toast.success("Admin Updated Successfully");
   };
 
   const resetForm = () => {
@@ -121,90 +141,123 @@ export default function AdminPage() {
     setName(admin.name);
     setEmail(admin.email);
     setIsFormOpen(true);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   return (
-    <div className="min-h-screen bg-[#F4EDE4] text-[#2D1B0D] selection:bg-[#2D1B0D] selection:text-white pb-20 pt-20 px-6 lg:px-16">
+    <div className="min-h-screen bg-[#FAF6F0] text-[#2D1B16] font-sans py-6 sm:py-8 px-4 sm:px-6 lg:px-10">
       <ToastContainer position="top-right" autoClose={2000} theme="light" />
 
-      <div className="max-w-7xl mx-auto">
+      <div className="max-w-7xl mx-auto space-y-6">
         {/* Header Section */}
-        <header className="flex flex-col md:flex-row justify-between items-start md:items-end gap-8 mb-16">
-          <div className="space-y-4">
-            <div className="flex items-center gap-3">
-              <div className="p-2 bg-black text-white rounded-full">
-                <ShieldCheck size={14} fill="white" />
-              </div>
-              <span className="text-[10px] font-black uppercase tracking-[0.4em] text-[#8B5E3C]">Admin Management</span>
+        <header className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b border-[#E8D9C7]">
+          <div>
+            <div className="inline-flex items-center gap-2 text-[#9A3A18] mb-1.5">
+              <ShieldCheck size={15} />
+              <span className="text-[11px] font-bold uppercase tracking-[0.18em]">
+                Access Control
+              </span>
             </div>
-            <h1 className="text-5xl md:text-7xl font-extralight tracking-tighter italic leading-tight">
-              Manage<span className="text-[#A68966] font-serif"> Admin</span>
+            <h1 className="text-[28px] sm:text-[36px] font-bold tracking-tight text-[#2D1B16] leading-tight">
+              Manage <span className="text-[#9A3A18]">Admins</span>
             </h1>
           </div>
 
           {!isFormOpen && (
-            <button 
+            <button
+              type="button"
               onClick={() => setIsFormOpen(true)}
-              className="flex items-center cursor-pointer gap-4 group bg-white/40 hover:bg-white px-8 py-4 rounded-full border border-white/60 transition-all text-[10px] font-black uppercase tracking-widest shadow-sm"
+              className="inline-flex items-center gap-2 bg-[#8B3516] hover:bg-[#6E2810] text-white px-5 py-2.5 rounded-full text-[13px] font-semibold shadow-sm transition-colors cursor-pointer w-fit"
             >
-              Add Admin <Plus size={14} className="group-hover:rotate-90 transition-transform" />
+              <Plus size={15} />
+              <span>Add Admin</span>
             </button>
           )}
         </header>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
-          
-          {/* Create/Edit Section (Floating Glass Card) */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          {/* Create / Edit Admin Form */}
           {isFormOpen && (
-            <div className="lg:col-span-4 space-y-6">
-              <div className="bg-white/70 backdrop-blur-xl border border-white p-8 rounded-[2.5rem] shadow-2xl shadow-black/[0.03] sticky top-32">
-                <div className="flex justify-between items-center mb-8">
-                  <h2 className="text-[10px] font-black uppercase tracking-[0.3em] text-[#A68966]">
+            <div className="lg:col-span-4">
+              <div className="bg-[#FFFFFF] border border-[#E8D9C7] p-5 sm:p-6 rounded-[24px] shadow-[0_8px_24px_rgba(45,27,22,0.05)] sticky top-20">
+                <div className="flex justify-between items-center pb-3.5 border-b border-[#F1E6D8] mb-4">
+                  <h2 className="text-[15px] font-bold text-[#2D1B16]">
                     {editId ? "Edit Admin Details" : "Add New Admin"}
                   </h2>
-                  <button onClick={resetForm} className="text-[#A68966] cursor-pointer hover:text-[#2D1B0D]">
-                    <X size={18} />
+                  <button
+                    type="button"
+                    onClick={resetForm}
+                    className="p-1.5 rounded-lg bg-[#FAF4EB] text-[#6E5A4F] hover:text-[#2D1B16] cursor-pointer"
+                    aria-label="Close form"
+                  >
+                    <X size={16} />
                   </button>
                 </div>
 
-                <div className="space-y-6">
-                  <div className="relative">
-                    <User size={14} className="absolute left-4 top-1/2 -translate-y-1/2 text-[#A68966]" />
-                    <input
-                      className="w-full bg-white/50 border border-white/60 pl-11 pr-4 py-4 rounded-2xl text-sm outline-none focus:bg-white transition-all shadow-sm italic placeholder:opacity-50"
-                      placeholder="Full Name"
-                      value={name}
-                      onChange={(e) => setName(e.target.value)}
-                    />
+                <div className="space-y-4">
+                  <div className="space-y-1.5">
+                    <label className="block text-[11px] font-bold uppercase tracking-wider text-[#5C4940]">
+                      Full Name
+                    </label>
+                    <div className="relative">
+                      <User
+                        size={15}
+                        className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#9A7F6E]"
+                      />
+                      <input
+                        className="w-full h-11 bg-[#FFFCF7] border border-[#E4D5C3] pl-10 pr-4 rounded-xl text-[13.5px] text-[#2D1B16] outline-none focus:border-[#8B3516] focus:bg-[#FFFFFF]"
+                        placeholder="Full Name"
+                        value={name}
+                        onChange={(e) => setName(e.target.value)}
+                      />
+                    </div>
                   </div>
 
-                  <div className="relative">
-                    <Mail size={14} className="absolute left-4 top-1/2 -translate-y-1/2 text-[#A68966]" />
-                    <input
-                      className="w-full bg-white/50 border border-white/60 pl-11 pr-4 py-4 rounded-2xl text-sm outline-none focus:bg-white transition-all shadow-sm italic placeholder:opacity-50"
-                      placeholder="Email "
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                    />
+                  <div className="space-y-1.5">
+                    <label className="block text-[11px] font-bold uppercase tracking-wider text-[#5C4940]">
+                      Email Address
+                    </label>
+                    <div className="relative">
+                      <Mail
+                        size={15}
+                        className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#9A7F6E]"
+                      />
+                      <input
+                        className="w-full h-11 bg-[#FFFCF7] border border-[#E4D5C3] pl-10 pr-4 rounded-xl text-[13.5px] text-[#2D1B16] outline-none focus:border-[#8B3516] focus:bg-[#FFFFFF]"
+                        placeholder="Email Address"
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                      />
+                    </div>
                   </div>
 
                   {!editId && (
-                    <div className="relative">
-                      <Lock size={14} className="absolute left-4 top-1/2 -translate-y-1/2 text-[#A68966]" />
-                      <input
-                        type="password"
-                        className="w-full bg-white/50 border border-white/60 pl-11 pr-4 py-4 rounded-2xl text-sm outline-none focus:bg-white transition-all shadow-sm italic placeholder:opacity-50"
-                        placeholder="Security Password"
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
-                      />
+                    <div className="space-y-1.5">
+                      <label className="block text-[11px] font-bold uppercase tracking-wider text-[#5C4940]">
+                        Password
+                      </label>
+                      <div className="relative">
+                        <Lock
+                          size={15}
+                          className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#9A7F6E]"
+                        />
+                        <input
+                          type="password"
+                          className="w-full h-11 bg-[#FFFCF7] border border-[#E4D5C3] pl-10 pr-4 rounded-xl text-[13.5px] text-[#2D1B16] outline-none focus:border-[#8B3516] focus:bg-[#FFFFFF]"
+                          placeholder="Security Password"
+                          value={password}
+                          onChange={(e) => setPassword(e.target.value)}
+                        />
+                      </div>
                     </div>
                   )}
 
                   <button
-                    onClick={editId ? () => handleEditAdmin(editId) : handleAddAdmin}
-                    className="w-full cursor-pointer bg-[#2D1B0D] hover:bg-black text-white py-5 rounded-2xl text-[10px] font-black uppercase tracking-widest transition-all shadow-lg hover:shadow-black/20"
+                    type="button"
+                    onClick={
+                      editId ? () => handleEditAdmin(editId) : handleAddAdmin
+                    }
+                    className="w-full h-11 cursor-pointer bg-[#8B3516] hover:bg-[#6E2810] text-white rounded-full text-[13.5px] font-semibold transition-colors shadow-sm"
                   >
                     {editId ? "Update Admin" : "Create Admin"}
                   </button>
@@ -214,51 +267,67 @@ export default function AdminPage() {
           )}
 
           {/* Admin List */}
-          <div className={`${isFormOpen ? 'lg:col-span-8' : 'lg:col-span-12'} space-y-6`}>
-            
-            <div className="overflow-hidden bg-white/40 backdrop-blur-xl rounded-[3rem] border border-white shadow-2xl shadow-black/[0.02]">
+          <div className={isFormOpen ? "lg:col-span-8" : "lg:col-span-12"}>
+            <div className="bg-[#FFFFFF] rounded-[24px] border border-[#E8D9C7] shadow-[0_8px_24px_rgba(45,27,22,0.04)] overflow-hidden">
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse">
                   <thead>
-                    <tr className="border-b border-[#D2C1B0]/30">
-                      <th className="p-8 text-[10px] font-black uppercase tracking-[0.3em] text-[#A68966]">Admin Name</th>
-                      <th className="p-8 text-[10px] font-black uppercase tracking-[0.3em] text-[#A68966] hidden sm:table-cell">Contact Information</th>
-                      <th className="p-8 text-right text-[10px] font-black uppercase tracking-[0.3em] text-[#A68966]">Actions</th>
+                    <tr className="bg-[#FAF4EB] border-b border-[#E8D9C7]">
+                      <th className="px-6 py-4 text-[11px] font-bold uppercase tracking-wider text-[#6E5A4F]">
+                        Admin Name
+                      </th>
+                      <th className="px-6 py-4 text-[11px] font-bold uppercase tracking-wider text-[#6E5A4F] hidden sm:table-cell">
+                        Contact Email
+                      </th>
+                      <th className="px-6 py-4 text-right text-[11px] font-bold uppercase tracking-wider text-[#6E5A4F]">
+                        Actions
+                      </th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#D2C1B0]/20">
+                  <tbody className="divide-y divide-[#F1E6D8]">
                     {admins.map((admin) => (
-                      <tr key={admin.id} className="group hover:bg-white/60 transition-colors">
-                        <td className="p-8">
-                          <div className="flex items-center gap-5">
-                            <div className="w-12 h-12 flex items-center justify-center rounded-full bg-[#2D1B0D] text-[#F4EDE4] text-sm font-extralight italic shadow-md transition-transform group-hover:scale-110">
-                              {admin.name.charAt(0).toUpperCase()}
+                      <tr
+                        key={admin.id}
+                        className="group hover:bg-[#FFFCF7] transition-colors"
+                      >
+                        <td className="px-6 py-4">
+                          <div className="flex items-center gap-3.5">
+                            <div className="w-11 h-11 flex items-center justify-center rounded-xl bg-[#3D1608] text-[#FFF8EF] text-[15px] font-bold shrink-0">
+                              {admin.name?.charAt(0).toUpperCase() || "A"}
                             </div>
                             <div>
-                              <p className="font-bold text-[#2D1B0D] tracking-tight text-lg leading-none">{admin.name}</p>
-                              <p className="text-[9px] font-black uppercase tracking-widest text-[#A68966] opacity-60 mt-2">Administrator</p>
+                              <p className="font-bold text-[#2D1B16] text-[14.5px]">
+                                {admin.name}
+                              </p>
+                              <p className="text-[11px] font-semibold text-[#9A3A18]">
+                                Administrator
+                              </p>
                             </div>
                           </div>
                         </td>
-                        <td className="p-8 hidden sm:table-cell">
-                          <div className="flex items-center gap-2 text-xs text-[#2D1B0D]/80">
-                            <Mail size={12} className="text-[#8B5E3C]" />
+                        <td className="px-6 py-4 hidden sm:table-cell">
+                          <div className="flex items-center gap-2 text-[13px] text-[#5C4940]">
+                            <Mail size={14} className="text-[#9A3A18]" />
                             <span>{admin.email}</span>
                           </div>
                         </td>
-                        <td className="p-8">
-                          <div className="flex justify-end gap-3">
-                            <button 
+                        <td className="px-6 py-4">
+                          <div className="flex justify-end gap-2">
+                            <button
+                              type="button"
                               onClick={() => startEdit(admin)}
-                              className="p-3 bg-white cursor-pointer text-[#2D1B0D] rounded-full border border-[#D2C1B0]/30 hover:bg-[#2D1B0D] hover:text-white transition-all shadow-sm"
+                              className="p-2 bg-[#FAF4EB] cursor-pointer text-[#2D1B16] rounded-xl border border-[#E8D9C7] hover:bg-[#2D1B16] hover:text-white transition-colors"
+                              aria-label="Edit admin"
                             >
-                              <Edit3 size={14} />
+                              <Edit3 size={15} />
                             </button>
                             <button
+                              type="button"
                               onClick={() => deleteAdmin(admin.id, admin.uid)}
-                              className="p-3 bg-red-50 cursor-pointer text-red-400 rounded-full border border-red-100 hover:bg-red-500 hover:text-white transition-all shadow-sm"
+                              className="p-2 bg-[#FEF2F2] cursor-pointer text-[#B91C1C] rounded-xl border border-[#FECACA] hover:bg-[#DC2626] hover:text-white transition-colors"
+                              aria-label="Delete admin"
                             >
-                              <Trash2 size={14} />
+                              <Trash2 size={15} />
                             </button>
                           </div>
                         </td>
@@ -269,9 +338,7 @@ export default function AdminPage() {
               </div>
             </div>
           </div>
-
         </div>
-
       </div>
     </div>
   );

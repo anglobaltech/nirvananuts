@@ -9,7 +9,7 @@ export function generateSEO({ title, description }) {
       siteName: "Nirvana Nuts",
       images: [
         {
-          url: "https://www.nirvananuts.in/og-image.jpg",
+          url: "https://www.nirvananuts.in/hero-page-banner.png",
           width: 1200,
           height: 630,
         },
@@ -21,7 +21,7 @@ export function generateSEO({ title, description }) {
       card: "summary_large_image",
       title,
       description,
-      images: ["https://www.nirvananuts.in/og-image.jpg"],
+      images: ["https://www.nirvananuts.in/hero-page-banner.png"],
     },
     other: {
       "script:ld+json": JSON.stringify({
@@ -33,4 +33,4 @@ export function generateSEO({ title, description }) {
       }),
     },
   };
-}
+}

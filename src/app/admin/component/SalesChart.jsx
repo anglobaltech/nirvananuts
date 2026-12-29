@@ -1,66 +1,83 @@
 "use client";
+
 import {
-  LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid, ResponsiveContainer,
+  LineChart,
+  Line,
+  XAxis,
+  YAxis,
+  Tooltip,
+  CartesianGrid,
+  ResponsiveContainer,
 } from "recharts";
 
 export default function SalesChart({ data = [] }) {
   return (
-    <div className="bg-white/50 backdrop-blur-2xl p-6 sm:p-10 lg:p-12 rounded-[2.5rem] sm:rounded-[3.5rem] 
-                    border border-white shadow-2xl shadow-black/[0.02]">
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8 sm:mb-12 gap-6">
+    <div className="bg-[#FFFFFF] border border-[#E8D9C7] p-5 sm:p-7 rounded-[24px] shadow-[0_8px_24px_rgba(45,27,22,0.04)]">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 pb-4 border-b border-[#F1E6D8] gap-3">
         <div>
-          <h2 className="text-2xl sm:text-3xl font-extralight text-[#2D1B0D] tracking-tight italic">
-            Sales Report
+          <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#9A3A18]">
+            Analytics
+          </span>
+          <h2 className="text-[20px] sm:text-[24px] font-bold text-[#2D1B16] tracking-tight mt-0.5">
+            Sales Performance
           </h2>
-          <p className="text-[9px] sm:text-[10px] uppercase tracking-[0.3em] sm:tracking-[0.5em] text-[#A68966] mt-2 font-black opacity-70">
-            Market Performance Visualization
-          </p>
         </div>
-
+        <span className="px-3 py-1 rounded-full bg-[#FAF1E6] border border-[#E5CFBA] text-[11.5px] font-semibold text-[#9A3A18]">
+          Revenue Trend
+        </span>
       </div>
 
-      {/* Dynamic height based on device */}
-      <div className="h-[280px] sm:h-[350px] lg:h-[400px] w-full">
+      <div className="h-[270px] sm:h-[340px] lg:h-[380px] w-full">
         <ResponsiveContainer width="100%" height="100%">
           <LineChart data={data.length ? data : [{ name: "No Data", sales: 0 }]}>
             <defs>
               <linearGradient id="lineGradient" x1="0" y1="0" x2="1" y2="0">
-                <stop offset="0%" stopColor="#D2C1B0" />
-                <stop offset="50%" stopColor="#8B5E3C" />
-                <stop offset="100%" stopColor="#2D1B0D" />
+                <stop offset="0%" stopColor="#D97706" />
+                <stop offset="55%" stopColor="#B94720" />
+                <stop offset="100%" stopColor="#3D1608" />
               </linearGradient>
             </defs>
-            <CartesianGrid strokeDasharray="0" vertical={false} stroke="#E5E7EB" opacity={0.5} />
-            <XAxis 
-              dataKey="name" 
-              axisLine={false} 
-              tickLine={false} 
-              tick={{ fill: "#A68966", fontSize: 9, fontWeight: "800" }}
+            <CartesianGrid
+              strokeDasharray="3 3"
+              vertical={false}
+              stroke="#EFE2D0"
+            />
+            <XAxis
+              dataKey="name"
+              axisLine={false}
+              tickLine={false}
+              tick={{ fill: "#75665D", fontSize: 11, fontWeight: "600" }}
               dy={10}
             />
-            <YAxis 
-              axisLine={false} 
-              tickLine={false} 
-              tick={{ fill: "#A68966", fontSize: 9, fontWeight: "800" }}
-              width={30}
+            <YAxis
+              axisLine={false}
+              tickLine={false}
+              tick={{ fill: "#75665D", fontSize: 11, fontWeight: "600" }}
+              width={45}
             />
-            <Tooltip 
-              contentStyle={{ 
-                backgroundColor: "#2D1B0D", 
-                borderRadius: "20px", 
-                border: "none", 
-                color: "#fff",
-                padding: "10px 20px"
+            <Tooltip
+              contentStyle={{
+                backgroundColor: "#2D1B16",
+                borderRadius: "14px",
+                border: "1px solid rgba(246,189,53,0.25)",
+                color: "#FFF8EF",
+                padding: "10px 14px",
+                fontSize: "12px",
               }}
-              itemStyle={{ color: "#F4EDE4", fontSize: "12px" }}
+              itemStyle={{ color: "#F6BD35", fontWeight: "700" }}
             />
             <Line
               type="monotone"
               dataKey="sales"
               stroke="url(#lineGradient)"
-              strokeWidth={4}
-              dot={{ fill: "#fff", stroke: "#8B5E3C", strokeWidth: 2, r: 4 }}
-              activeDot={{ r: 8, fill: "#2D1B0D", stroke: "#fff", strokeWidth: 3 }}
+              strokeWidth={3.5}
+              dot={{ fill: "#FFFFFF", stroke: "#B94720", strokeWidth: 2, r: 4 }}
+              activeDot={{
+                r: 7,
+                fill: "#8B3516",
+                stroke: "#FFFFFF",
+                strokeWidth: 2.5,
+              }}
             />
           </LineChart>
         </ResponsiveContainer>

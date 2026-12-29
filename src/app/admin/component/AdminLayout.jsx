@@ -1,73 +1,18 @@
-"use client"
-import React, { useEffect, useRef, useState } from "react"
-import Sidebar from "./Sidebar"
+"use client";
 
-import { usePathname } from "next/navigation"
+import React from "react";
+import Sidebar from "./Sidebar";
 
 const AdminLayout = ({ children }) => {
-
-  const [isOpen, setIsOpen] = useState(false)
-  const pathname = usePathname()
-  const sidebarRef = useRef(null)
-
-  const toggleSidebar = () => {
-    setIsOpen(!isOpen)
-  }
-
-  useEffect(() => {
-    setIsOpen(false)
-  }, [pathname])
-
-  useEffect(() => {
-
-    function handleClickOutside(event) {
-      if (sidebarRef.current && !sidebarRef.current.contains(event.target)) {
-        setIsOpen(false)
-      }
-    }
-
-    document.addEventListener("mousedown", handleClickOutside)
-
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside)
-    }
-
-  }, [])
-
   return (
+    <main className="min-h-screen w-full bg-[#FAF6F0] text-[#2D1B16] flex">
+      <Sidebar />
 
-    <main className="flex">
-
-      {/* DESKTOP SIDEBAR */}
-      <div className="hidden md:block">
-        
-        <Sidebar />
-        
-      </div>
-
-      {/* MOBILE SIDEBAR */}
-      <div
-        ref={sidebarRef}
-        className={`fixed lg:hidden z-50 transition-transform duration-300
-        ${isOpen ? "translate-x-0" : "-translate-x-full"}`}
-      >
-        <Sidebar />
-      </div>
-
-      {/* CONTENT */}
-      <section className="ml-0 lg:ml-64 w-full min-h-screen bg-gray-50">
-
-       
-
-        <div className="">
-          {children}
-        </div>
-
+      <section className="w-full min-h-screen lg:pl-64 pt-14 lg:pt-0">
+        {children}
       </section>
-
     </main>
+  );
+};
 
-  )
-}
-
-export default AdminLayout
+export default AdminLayout;

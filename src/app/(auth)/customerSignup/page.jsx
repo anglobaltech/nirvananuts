@@ -9,7 +9,18 @@ import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import Image from "next/image";
 import Link from "next/link";
-import { User, Mail, Phone, Lock, Eye, EyeOff, ShieldCheck, ArrowRight, ArrowLeft } from "lucide-react";
+import {
+  User,
+  Mail,
+  Phone,
+  Lock,
+  Eye,
+  EyeOff,
+  ShieldCheck,
+  ArrowRight,
+  ArrowLeft,
+  CheckCircle2,
+} from "lucide-react";
 
 export default function Signup() {
   const router = useRouter();
@@ -22,7 +33,7 @@ export default function Signup() {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [otp, setOtp] = useState("");
   const [generatedOtp, setGeneratedOtp] = useState(null);
-  
+
   const [showPass, setShowPass] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -31,7 +42,7 @@ export default function Signup() {
     e.preventDefault();
 
     if (password !== confirmPassword) {
-      toast.error("Passwords do not match ❌");
+      toast.error("Passwords do not match");
       return;
     }
 
@@ -51,7 +62,6 @@ export default function Signup() {
       const code = Math.floor(100000 + Math.random() * 900000).toString();
       setGeneratedOtp(code);
 
-      // Send OTP via Nodemailer API
       const emailRes = await fetch("/api/send-email", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -66,17 +76,17 @@ export default function Signup() {
               <h1 style="font-size: 32px; letter-spacing: 5px; color: #2D1B0D; background: #F4EDE4; padding: 10px; border-radius: 8px; display: inline-block;">${code}</h1>
               <p style="color: #666; margin-top: 20px;">Please enter this code on the registration page to complete your signup.</p>
             </div>
-          `
-        })
+          `,
+        }),
       });
 
       if (!emailRes.ok) throw new Error("Failed to send OTP email");
 
-      toast.success("OTP sent to your email! ✅");
+      toast.success("OTP sent to your email!");
       setStep(2);
     } catch (error) {
       console.error(error);
-      toast.error("Failed to send OTP. Please check your email address ❌");
+      toast.error("Failed to send OTP. Please check your email address.");
     } finally {
       setLoading(false);
     }
@@ -84,9 +94,9 @@ export default function Signup() {
 
   const handleVerifyAndSignup = async (e) => {
     e.preventDefault();
-    
+
     if (otp !== generatedOtp) {
-      toast.error("Invalid OTP. Please try again ❌");
+      toast.error("Invalid OTP. Please try again.");
       return;
     }
 
@@ -109,17 +119,16 @@ export default function Signup() {
         createdAt: new Date(),
       });
 
-      // Send Welcome Email
       try {
         await fetch("/api/send-email", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             to: user.email,
-            subject: "Welcome to Nirvana Nuts! 🎉",
+            subject: "Welcome to Nirvana Nuts!",
             html: `
               <div style="font-family: Arial, sans-serif; max-w: 600px; margin: 0 auto; padding: 20px; background-color: #f9f9f9; border-radius: 10px;">
-                <h1 style="color: #8B5E3C; text-align: center;">Welcome, ${fullName.split(' ')[0]}!</h1>
+                <h1 style="color: #8B5E3C; text-align: center;">Welcome, ${fullName.split(" ")[0]}!</h1>
                 <p style="color: #333; font-size: 16px; line-height: 1.5;">We are absolutely thrilled to have you join the <strong>Nirvana Nuts</strong> family!</p>
                 <p style="color: #333; font-size: 16px; line-height: 1.5;">Get ready to experience the finest, most premium roasted fox nuts. Whether you crave something sweet, savory, or spicy, we have the perfect crunch waiting for you.</p>
                 <div style="text-align: center; margin: 30px 0;">
@@ -127,19 +136,18 @@ export default function Signup() {
                 </div>
                 <p style="color: #666; font-size: 14px; text-align: center; margin-top: 40px;">Stay healthy, stay crunchy!<br>— The Nirvana Nuts Team</p>
               </div>
-            `
-          })
+            `,
+          }),
         });
       } catch (emailError) {
         console.error("Failed to send welcome email:", emailError);
       }
 
-      toast.success("Account Created Successfully! 🎉");
+      toast.success("Account Created Successfully!");
 
       setTimeout(() => {
         router.push("/customer");
       }, 1500);
-
     } catch (error) {
       if (error.code === "auth/email-already-in-use") {
         toast.error("This email is already registered");
@@ -157,153 +165,344 @@ export default function Signup() {
   };
 
   return (
-    <main className="relative flex min-h-screen w-full items-center justify-center p-4 sm:p-6 overflow-hidden">
-      
-      {/* Background Layer */}
-      <div className="absolute inset-0 z-0">
-        <Image
-          src="/shoping.png"
-          alt="Premium Storefront Background"
-          fill
-          priority
-          className="object-cover object-center brightness-[0.35]"
-        />
-        <div className="absolute inset-0 bg-radial from-transparent via-stone-950/40 to-stone-950/80" />
-      </div>
-
+    <main className="min-h-screen w-full bg-[#FFF8EF] text-[#2D1B16] font-sans flex flex-col lg:flex-row overflow-x-clip">
       <ToastContainer position="top-right" autoClose={3000} />
-      
-      {/* Back to Shop */}
-      <div className="absolute top-4 left-4 sm:top-6 sm:left-6 z-20">
-        <Link href="/">
-          <button className="flex items-center gap-2 px-4 py-2 text-xs font-bold uppercase tracking-wider text-white bg-stone-950/40 backdrop-blur-md border border-white/10 rounded-full hover:bg-white hover:text-stone-900 transition-all cursor-pointer shadow-lg active:scale-95">
-            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth="2.5" stroke="currentColor" className="w-3.5 h-3.5">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />
-            </svg>
-            Back to Shop
-          </button>
-        </Link>
-      </div>
 
-      <section className="relative z-10 w-full max-w-[480px]">
-        
-        {/* Main Card */}
-        <div className="w-full rounded-[2rem] border border-white/10 bg-stone-950/60 backdrop-blur-2xl px-6 py-6 shadow-2xl shadow-black/50 sm:px-8 sm:py-7 relative overflow-hidden">
-          
-          <div className="absolute -top-32 -right-32 h-64 w-64 rounded-full bg-amber-500/20 blur-[80px] pointer-events-none" />
+      {/* Left Brand Showcase Column */}
+      <aside
+        className="relative hidden lg:flex lg:w-[44%] flex-col justify-between p-10 xl:p-14 text-[#FFF8EF] overflow-hidden"
+        style={{
+          background: "linear-gradient(155deg, #3D1608 0%, #240B03 100%)",
+        }}
+      >
+        <div className="absolute inset-0 z-0 opacity-20">
+          <Image
+            src="/shoping.png"
+            alt="Nirvana Nuts Storefront"
+            fill
+            priority
+            className="object-cover object-center"
+          />
+        </div>
+        <div
+          aria-hidden="true"
+          className="absolute -bottom-28 -right-24 w-96 h-96 rounded-full bg-[#B94720]/25 blur-3xl z-0"
+        />
 
+        <div className="relative z-10 flex items-center justify-between">
+          <Link
+            href="/"
+            className="inline-flex items-center px-3.5 py-2 rounded-2xl bg-[#FFF8EF] shadow-lg"
+          >
+            <Image
+              src="/nirvana-logo.avif"
+              alt="Nirvana Nuts"
+              width={118}
+              height={74}
+              priority
+              className="h-10 w-auto object-contain"
+            />
+          </Link>
+
+          <Link
+            href="/"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#FFFFFF]/10 hover:bg-[#FFFFFF] text-[#FFF8EF] hover:text-[#2D1B16] border border-[#FFF8EF]/20 text-[12px] font-semibold transition-all"
+          >
+            <ArrowLeft size={14} />
+            <span>Back to Shop</span>
+          </Link>
+        </div>
+
+        <div className="relative z-10 max-w-md space-y-5 my-auto">
+          <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#511E0B] border border-[#F6BD35]/35 text-[#F6BD35] text-[11px] font-bold uppercase tracking-[0.18em]">
+            Join Nirvana Nuts
+          </span>
+          <h2 className="text-3xl xl:text-4xl font-bold leading-tight tracking-tight text-[#FFFFFF]">
+            Start Your Healthy Snacking Journey Today.
+          </h2>
+          <p className="text-[14.5px] text-[#EBD9C6] leading-relaxed">
+            Create an account to save your favourites, unlock multi-pack savings
+            in your cart, and enjoy quick checkout across India.
+          </p>
+
+          <div className="space-y-2.5 pt-2">
+            {[
+              "Verified Email Onboarding via 6-Digit OTP",
+              "Instant Order Updates & Tracking",
+              "Exclusive Multi-Pack Cart Discounts",
+            ].map((item) => (
+              <div
+                key={item}
+                className="flex items-center gap-2.5 text-[13px] font-medium text-[#FFF8EF]"
+              >
+                <CheckCircle2 size={15} className="text-[#F6BD35] shrink-0" />
+                <span>{item}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <p className="relative z-10 text-[12px] text-[#EBD9C6]/75">
+          Already have an account?{" "}
+          <Link
+            href="/login"
+            className="text-[#F6BD35] font-semibold hover:underline"
+          >
+            Sign In
+          </Link>
+        </p>
+      </aside>
+
+      {/* Right Signup Card Column */}
+      <section className="flex-1 flex flex-col justify-center items-center px-4 py-8 sm:px-8 lg:px-12 relative">
+        <div className="w-full max-w-[500px] flex items-center justify-between mb-5 lg:hidden">
+          <Link
+            href="/"
+            className="inline-flex items-center px-3 py-1.5 rounded-xl bg-[#FFFFFF] border border-[#E8D9C7] shadow-2xs"
+          >
+            <Image
+              src="/nirvana-logo.avif"
+              alt="Nirvana Nuts"
+              width={96}
+              height={60}
+              priority
+              className="h-9 w-auto object-contain"
+            />
+          </Link>
+          <Link
+            href="/"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#FFFFFF] border border-[#E8D9C7] text-[12px] font-semibold text-[#2D1B16] hover:border-[#8B3516] transition-colors"
+          >
+            <ArrowLeft size={14} />
+            <span>Back to Shop</span>
+          </Link>
+        </div>
+
+        <div className="w-full max-w-[500px] bg-[#FFFFFF] border border-[#E8D9C7] rounded-[24px] p-6 sm:p-8 shadow-[0_14px_38px_rgba(45,27,22,0.06)]">
           {step === 1 ? (
             <>
-              {/* Logo & Header */}
-              <div className="flex items-center gap-4 mb-5 relative z-10">
-                <div className="relative overflow-hidden rounded-2xl p-2 shadow-xl shrink-0">
-                  <Image src="/nirvana-logo.avif" height={56} width={48} alt="Logo" priority className="object-contain" style={{ height: 'auto', width: 'auto' }} />
-                </div>
-                <div>
-                  <h1 className="text-lg font-extrabold text-white uppercase tracking-wider">Create Account</h1>
-                  <p className="mt-0.5 text-xs font-medium text-stone-400">Join Nirvana Nuts — Start your healthy journey</p>
-                </div>
+              <div className="mb-5">
+                <span className="inline-block text-[11px] font-bold uppercase tracking-[0.18em] text-[#9A3A18] mb-1">
+                  Step 1 of 2 • Account Details
+                </span>
+                <h1 className="text-[24px] sm:text-[28px] font-bold text-[#2D1B16] tracking-tight">
+                  Create Your Account
+                </h1>
+                <p className="mt-1 text-[13.5px] text-[#6E5A4F]">
+                  Fill in your details below to receive a verification OTP.
+                </p>
               </div>
 
-              <form onSubmit={handleSendOTP} className="space-y-3.5 relative z-10">
-                
-                <div className="grid grid-cols-2 gap-3">
-                  <div className="flex flex-col gap-1.5">
-                    <label className="text-[10px] font-bold uppercase tracking-widest text-stone-400 ml-1">Full Name</label>
+              <form onSubmit={handleSendOTP} className="space-y-3.5">
+                <div className="grid grid-cols-1 min-[540px]:grid-cols-2 gap-3.5">
+                  <div className="space-y-1.5">
+                    <label className="block text-[11px] font-bold uppercase tracking-wider text-[#5C4940]">
+                      Full Name
+                    </label>
                     <div className="relative">
-                      <div className="absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-500"><User size={15} /></div>
-                      <input type="text" value={fullName} onChange={(e) => setFullName(e.target.value)} className="w-full rounded-xl border border-white/10 bg-white/[0.06] pl-10 pr-3 py-3 text-sm font-medium text-white transition-all placeholder:text-stone-500 focus:border-amber-500/50 focus:bg-white/10 focus:outline-none" placeholder="Your full name" required />
+                      <User
+                        size={15}
+                        className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#9A7F6E]"
+                      />
+                      <input
+                        type="text"
+                        value={fullName}
+                        onChange={(e) => setFullName(e.target.value)}
+                        className="w-full h-11 rounded-xl border border-[#E4D5C3] bg-[#FFFCF7] pl-10 pr-3 text-[13.5px] text-[#2D1B16] placeholder:text-[#A49084] focus:border-[#8B3516] focus:bg-[#FFFFFF] focus:outline-none transition-colors"
+                        placeholder="Your full name"
+                        required
+                      />
                     </div>
                   </div>
 
-                  <div className="flex flex-col gap-1.5">
-                    <label className="text-[10px] font-bold uppercase tracking-widest text-stone-400 ml-1">Mobile Number</label>
+                  <div className="space-y-1.5">
+                    <label className="block text-[11px] font-bold uppercase tracking-wider text-[#5C4940]">
+                      Mobile Number
+                    </label>
                     <div className="relative">
-                      <div className="absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-500"><Phone size={15} /></div>
-                      <input type="tel" value={mobile} onChange={(e) => setMobile(e.target.value)} className="w-full rounded-xl border border-white/10 bg-white/[0.06] pl-10 pr-3 py-3 text-sm font-medium text-white transition-all placeholder:text-stone-500 focus:border-amber-500/50 focus:bg-white/10 focus:outline-none" placeholder="10 digit number" required />
+                      <Phone
+                        size={15}
+                        className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#9A7F6E]"
+                      />
+                      <input
+                        type="tel"
+                        value={mobile}
+                        onChange={(e) => setMobile(e.target.value)}
+                        className="w-full h-11 rounded-xl border border-[#E4D5C3] bg-[#FFFCF7] pl-10 pr-3 text-[13.5px] text-[#2D1B16] placeholder:text-[#A49084] focus:border-[#8B3516] focus:bg-[#FFFFFF] focus:outline-none transition-colors"
+                        placeholder="10 digit number"
+                        required
+                      />
                     </div>
                   </div>
                 </div>
 
-                <div className="flex flex-col gap-1.5">
-                  <label className="text-[10px] font-bold uppercase tracking-widest text-stone-400 ml-1">Email Address</label>
+                <div className="space-y-1.5">
+                  <label className="block text-[11px] font-bold uppercase tracking-wider text-[#5C4940]">
+                    Email Address
+                  </label>
                   <div className="relative">
-                    <div className="absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-500"><Mail size={15} /></div>
-                    <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} className="w-full rounded-xl border border-white/10 bg-white/[0.06] pl-10 pr-4 py-3 text-sm font-medium text-white transition-all placeholder:text-stone-500 focus:border-amber-500/50 focus:bg-white/10 focus:outline-none" placeholder="name@gmail.com" required />
+                    <Mail
+                      size={15}
+                      className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#9A7F6E]"
+                    />
+                    <input
+                      type="email"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      className="w-full h-11 rounded-xl border border-[#E4D5C3] bg-[#FFFCF7] pl-10 pr-4 text-[13.5px] text-[#2D1B16] placeholder:text-[#A49084] focus:border-[#8B3516] focus:bg-[#FFFFFF] focus:outline-none transition-colors"
+                      placeholder="name@example.com"
+                      required
+                    />
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-3">
-                  <div className="flex flex-col gap-1.5">
-                    <label className="text-[10px] font-bold uppercase tracking-widest text-stone-400 ml-1">Password</label>
+                <div className="grid grid-cols-1 min-[540px]:grid-cols-2 gap-3.5">
+                  <div className="space-y-1.5">
+                    <label className="block text-[11px] font-bold uppercase tracking-wider text-[#5C4940]">
+                      Password
+                    </label>
                     <div className="relative">
-                      <div className="absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-500"><Lock size={15} /></div>
-                      <input type={showPass ? "text" : "password"} value={password} onChange={(e) => setPassword(e.target.value)} className="w-full rounded-xl border border-white/10 bg-white/[0.06] pl-10 pr-10 py-3 text-sm font-medium text-white transition-all placeholder:text-stone-500 focus:border-amber-500/50 focus:bg-white/10 focus:outline-none" placeholder="Min 6 char" required />
-                      <button type="button" onClick={() => setShowPass(!showPass)} className="absolute right-3 top-1/2 -translate-y-1/2 text-stone-500 hover:text-white transition-colors cursor-pointer">{showPass ? <EyeOff size={15} /> : <Eye size={15} />}</button>
+                      <Lock
+                        size={15}
+                        className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#9A7F6E]"
+                      />
+                      <input
+                        type={showPass ? "text" : "password"}
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        className="w-full h-11 rounded-xl border border-[#E4D5C3] bg-[#FFFCF7] pl-10 pr-10 text-[13.5px] text-[#2D1B16] placeholder:text-[#A49084] focus:border-[#8B3516] focus:bg-[#FFFFFF] focus:outline-none transition-colors"
+                        placeholder="Min 6 characters"
+                        required
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowPass(!showPass)}
+                        aria-label="Toggle password visibility"
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-[#8E7769] hover:text-[#2D1B16] cursor-pointer"
+                      >
+                        {showPass ? <EyeOff size={15} /> : <Eye size={15} />}
+                      </button>
                     </div>
                   </div>
 
-                  <div className="flex flex-col gap-1.5">
-                    <label className="text-[10px] font-bold uppercase tracking-widest text-stone-400 ml-1">Confirm</label>
+                  <div className="space-y-1.5">
+                    <label className="block text-[11px] font-bold uppercase tracking-wider text-[#5C4940]">
+                      Confirm Password
+                    </label>
                     <div className="relative">
-                      <div className="absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-500"><ShieldCheck size={15} /></div>
-                      <input type={showConfirm ? "text" : "password"} value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} className="w-full rounded-xl border border-white/10 bg-white/[0.06] pl-10 pr-10 py-3 text-sm font-medium text-white transition-all placeholder:text-stone-500 focus:border-amber-500/50 focus:bg-white/10 focus:outline-none" placeholder="Re-enter" required />
-                      <button type="button" onClick={() => setShowConfirm(!showConfirm)} className="absolute right-3 top-1/2 -translate-y-1/2 text-stone-500 hover:text-white transition-colors cursor-pointer">{showConfirm ? <EyeOff size={15} /> : <Eye size={15} />}</button>
+                      <ShieldCheck
+                        size={15}
+                        className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#9A7F6E]"
+                      />
+                      <input
+                        type={showConfirm ? "text" : "password"}
+                        value={confirmPassword}
+                        onChange={(e) => setConfirmPassword(e.target.value)}
+                        className="w-full h-11 rounded-xl border border-[#E4D5C3] bg-[#FFFCF7] pl-10 pr-10 text-[13.5px] text-[#2D1B16] placeholder:text-[#A49084] focus:border-[#8B3516] focus:bg-[#FFFFFF] focus:outline-none transition-colors"
+                        placeholder="Re-enter password"
+                        required
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowConfirm(!showConfirm)}
+                        aria-label="Toggle confirm password visibility"
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-[#8E7769] hover:text-[#2D1B16] cursor-pointer"
+                      >
+                        {showConfirm ? <EyeOff size={15} /> : <Eye size={15} />}
+                      </button>
                     </div>
                   </div>
                 </div>
 
-                <button type="submit" disabled={loading} className="w-full mt-1 cursor-pointer rounded-xl bg-amber-600 p-3.5 text-xs font-bold uppercase tracking-wider text-white shadow-md transition-all hover:bg-amber-500 active:scale-[0.98] disabled:opacity-70 disabled:cursor-not-allowed flex items-center justify-center min-h-[46px] group">
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="w-full h-12 mt-2 cursor-pointer rounded-full bg-[#8B3516] hover:bg-[#6E2810] text-[#FFFFFF] text-[14px] font-semibold shadow-[0_8px_20px_rgba(139,53,22,0.22)] transition-all active:scale-[0.99] disabled:opacity-65 disabled:cursor-not-allowed flex items-center justify-center gap-2 group"
+                >
                   {loading ? (
-                    <span className="flex items-center justify-center gap-2.5">
-                      <span className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent"></span>
-                      <span className="tracking-wide">Sending OTP...</span>
-                    </span>
+                    <>
+                      <span className="h-4 w-4 animate-spin rounded-full border-2 border-[#FFFFFF] border-t-transparent" />
+                      <span>Sending OTP...</span>
+                    </>
                   ) : (
-                    <span className="flex items-center gap-2">
-                      Send OTP via Email
-                      <ArrowRight size={14} className="transition-transform group-hover:translate-x-1" />
-                    </span>
+                    <>
+                      <span>Send Verification OTP</span>
+                      <ArrowRight
+                        size={15}
+                        className="transition-transform group-hover:translate-x-1"
+                      />
+                    </>
                   )}
                 </button>
               </form>
 
-              <div className="mt-5 flex items-center justify-center gap-1.5 border-t border-white/10 pt-4 text-[11px] font-bold tracking-wide relative z-10">
-                <span className="text-stone-400 font-medium">Already have an account?</span>
-                <Link href="/login">
-                  <button className="cursor-pointer text-white hover:underline underline-offset-4 transition-colors">Sign In</button>
+              <div className="mt-5 pt-4 border-t border-[#F0E4D5] flex items-center justify-between text-[13px]">
+                <span className="text-[#6E5A4F]">Already registered?</span>
+                <Link
+                  href="/login"
+                  className="font-bold text-[#9A3A18] hover:text-[#6E2810] hover:underline underline-offset-4"
+                >
+                  Sign In &rarr;
                 </Link>
               </div>
             </>
           ) : (
             <>
-              <div className="text-center mb-8 relative z-10">
-                <h1 className="text-2xl font-extralight tracking-tight text-white mb-2 italic">Verify <span className="font-serif">Email</span></h1>
-                <p className="text-xs font-medium tracking-widest text-stone-400 uppercase">Enter the 6-digit OTP sent to your email</p>
+              <div className="mb-6">
+                <span className="inline-block text-[11px] font-bold uppercase tracking-[0.18em] text-[#1C633B] mb-1">
+                  Step 2 of 2 • Email Verification
+                </span>
+                <h1 className="text-[24px] sm:text-[28px] font-bold text-[#2D1B16] tracking-tight">
+                  Verify Your Email
+                </h1>
+                <p className="mt-1 text-[13.5px] text-[#6E5A4F]">
+                  Enter the 6-digit verification code sent to{" "}
+                  <span className="font-semibold text-[#2D1B16]">{email}</span>.
+                </p>
               </div>
 
-              <form onSubmit={handleVerifyAndSignup} className="relative space-y-6 z-10">
+              <form onSubmit={handleVerifyAndSignup} className="space-y-5">
                 <div className="space-y-1.5">
-                  <label className="ml-1 text-[10px] font-bold uppercase tracking-widest text-stone-400">6-Digit OTP</label>
-                  <input type="text" required maxLength={6} value={otp} onChange={(e) => setOtp(e.target.value)} placeholder="123456" className="w-full rounded-2xl border border-white/10 bg-white/5 px-5 py-4 text-center tracking-[1em] font-bold text-xl text-white placeholder-stone-500 backdrop-blur-md transition-all focus:border-amber-500/50 focus:bg-white/10 focus:outline-none" />
+                  <label className="block text-[11px] font-bold uppercase tracking-wider text-[#5C4940]">
+                    6-Digit OTP
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    maxLength={6}
+                    value={otp}
+                    onChange={(e) => setOtp(e.target.value)}
+                    placeholder="123456"
+                    className="w-full h-14 rounded-xl border border-[#E4D5C3] bg-[#FFFCF7] px-4 text-center tracking-[0.65em] font-bold text-[20px] text-[#2D1B16] placeholder:text-[#C5B4A8] focus:border-[#1C633B] focus:bg-[#FFFFFF] focus:outline-none transition-colors"
+                  />
                 </div>
-                
-                <button type="submit" disabled={loading} className="w-full rounded-2xl bg-emerald-600 px-5 py-4 font-bold text-white shadow-lg hover:bg-emerald-500 transition-all active:scale-[0.98] cursor-pointer flex items-center justify-center">
+
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="w-full h-12 rounded-full bg-[#1C633B] hover:bg-[#154C2D] text-[#FFFFFF] text-[14px] font-semibold shadow-sm transition-all active:scale-[0.99] cursor-pointer flex items-center justify-center gap-2 disabled:opacity-65"
+                >
                   {loading ? (
-                    <span className="flex items-center justify-center gap-2.5">
-                      <span className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent"></span>
-                      <span className="tracking-wide text-xs">Creating Account...</span>
-                    </span>
-                  ) : "Verify & Create Account"}
+                    <>
+                      <span className="h-4 w-4 animate-spin rounded-full border-2 border-[#FFFFFF] border-t-transparent" />
+                      <span>Creating Account...</span>
+                    </>
+                  ) : (
+                    <span>Verify &amp; Create Account</span>
+                  )}
                 </button>
 
-                <button type="button" onClick={() => setStep(1)} className="w-full flex items-center justify-center gap-2 text-xs font-bold tracking-widest uppercase text-stone-400 hover:text-white transition-colors mt-4">
-                  <ArrowLeft size={14} /> Back
+                <button
+                  type="button"
+                  onClick={() => setStep(1)}
+                  className="w-full flex items-center justify-center gap-2 text-[12.5px] font-semibold text-[#6E5A4F] hover:text-[#2D1B16] pt-1 cursor-pointer"
+                >
+                  <ArrowLeft size={14} />
+                  <span>Edit Registration Details</span>
                 </button>
               </form>
             </>
           )}
-
         </div>
       </section>
     </main>

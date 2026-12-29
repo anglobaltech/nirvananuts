@@ -5,21 +5,20 @@ import ProductTable from "../component/ProductTable";
 import AOS from "aos";
 import "aos/dist/aos.css";
 import { useEffect } from "react";
-import { Package, Sparkles } from "lucide-react";
-import {ToastContainer } from "react-toastify";
-
+import { Package } from "lucide-react";
+import { ToastContainer } from "react-toastify";
 
 export default function ProductsPage() {
   useEffect(() => {
     AOS.init({
-      duration: 1000,
+      duration: 800,
       once: true,
-      easing: "ease-out-expo"
+      easing: "ease-out-cubic",
     });
   }, []);
 
   return (
-    <div className="min-h-screen bg-[#F4EDE4] text-[#2D1B0D] pb-24 selection:bg-[#2D1B0D] selection:text-white">
+    <div className="min-h-screen bg-[#FAF6F0] text-[#2D1B16] font-sans py-6 sm:py-8 px-4 sm:px-6 lg:px-10">
       <ToastContainer
         position="top-right"
         autoClose={3000}
@@ -29,36 +28,39 @@ export default function ProductsPage() {
         draggable
         theme="colored"
       />
-      <div className="max-w-7xl mx-auto px-6 lg:px-12 space-y-20 pt-16">
-        
+
+      <div className="max-w-7xl mx-auto space-y-7 sm:space-y-9">
         {/* Header Section */}
-        <header className="space-y-6" data-aos="fade-down">
-          <div className="flex items-center gap-3">
-            <div className="p-2 bg-[#2D1B0D] text-white rounded-full">
-              <Sparkles size={14} />
+        <header
+          className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b border-[#E8D9C7]"
+          data-aos="fade-down"
+        >
+          <div>
+            <div className="inline-flex items-center gap-2 text-[#9A3A18] mb-1.5">
+              <Package size={15} />
+              <span className="text-[11px] font-bold uppercase tracking-[0.18em]">
+                Product Management
+              </span>
             </div>
-            <span className="text-[10px] font-black uppercase tracking-[0.4em] text-[#8B5E3C]">
-              Product Management
-            </span>
+            <h1 className="text-[28px] sm:text-[36px] font-bold tracking-tight text-[#2D1B16] leading-tight">
+              Product <span className="text-[#9A3A18]">Inventory</span>
+            </h1>
           </div>
-          <h1 className="text-5xl md:text-7xl font-extralight tracking-tighter italic leading-tight">
-            Product <span className="text-[#A68966] font-serif">Inventory</span>
-          </h1>
-          <p className="max-w-md text-sm text-[#2D1B0D]/60 leading-relaxed font-light">
-            Manage your products, Product Options, and Discounts & Offers from a One Place.
+          <p className="max-w-md text-[13px] text-[#6E5A4F]">
+            Add new products, update variant stock &amp; pricing, and manage
+            bundle discount offers from one place.
           </p>
         </header>
 
         {/* Form Section */}
-        <div data-aos="fade-up" className="relative">
+        <div data-aos="fade-up">
           <ProductForm />
         </div>
 
         {/* Table Section */}
-        <div data-aos="fade-up" data-aos-delay="200">
+        <div data-aos="fade-up" data-aos-delay="120">
           <ProductTable />
         </div>
-
       </div>
     </div>
   );

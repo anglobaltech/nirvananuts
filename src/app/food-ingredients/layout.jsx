@@ -1,13 +1,13 @@
-// app/food-ingredient/layout.jsx
+// app/food-ingredients/layout.jsx
 
 export const metadata = {
-  // Google Search mein jo Title dikhega (Max 60 characters - Perfect for SEO)
-  title: "Premium Food Ingredients & Bulk Makhana Supplier | Nirvana Nuts",
+  // Primary SEO title
+  title: "Bulk Food Ingredients & Makhana Supplier | Nirvana Nuts",
   
-  // Google Search ke niche jo description dikhta hai (Max 160 characters)
-  description: "Buy high-quality industrial food ingredients, wholesale roasted fox nuts (Makhana), and bulk dairy proteins from Nirvana Nuts. Certified global standards.",
+  // Concise meta description for wholesale food ingredients
+  description: "Buy industrial food ingredients, wholesale roasted fox nuts (Makhana), and 20kg bulk dairy & plant proteins across India from Nirvana Nuts.",
   
-  // Hidden keywords jo Google algorithm scan karta hai
+  // Search engine keywords
   keywords: [
     "Food ingredients supplier India",
     "Bulk Makhana wholesale",
@@ -16,20 +16,31 @@ export const metadata = {
     "Industrial healthy snacks bulk"
   ],
 
-  // Social media (WhatsApp, LinkedIn, Facebook) par link share karne par jo card banta hai
+  // OpenGraph social sharing metadata
   openGraph: {
-    title: "Premium Food Ingredients Catalogue | Nirvana Nuts",
-    description: "Sourcing and supplying finest grade Makhana and industrial-grade food ingredients globally.",
+    title: "Bulk Food Ingredients & Makhana Catalogue | Nirvana Nuts",
+    description: "Sourcing and supplying food-grade dairy proteins, amino acids, lactose, and bulk Makhana across India.",
     type: "website",
-    url: "https://www.nirvananuts.com/food-ingredients",
+    url: "https://www.nirvananuts.in/food-ingredients",
+    siteName: "Nirvana Nuts",
+    locale: "en_IN",
+    images: [
+      {
+        url: "https://www.nirvananuts.in/food-ingrident-image.webp",
+        width: 1200,
+        height: 675,
+        alt: "Nirvana Nuts Bulk Food Ingredients & Dairy Proteins Catalogue",
+      },
+    ],
   },
   alternates: {
-    canonical: "https://www.nirvananuts.com/food-ingredients",
+    canonical: "https://www.nirvananuts.in/food-ingredients",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Premium Food Ingredients & Bulk Makhana Supplier | Nirvana Nuts",
-    description: "Buy high-quality industrial food ingredients, wholesale roasted fox nuts, and bulk dairy proteins.",
+    title: "Bulk Food Ingredients & Makhana Supplier | Nirvana Nuts",
+    description: "Buy industrial food ingredients, wholesale roasted fox nuts, and 20kg bulk proteins.",
+    images: ["https://www.nirvananuts.in/food-ingrident-image.webp"],
   }
 };
 

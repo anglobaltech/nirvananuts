@@ -12,6 +12,7 @@ export default function LayoutWrapper({ children }) {
 
   const hideLayout =
     pathname === "/login" ||
+    pathname === "/customerSignup" ||
     pathname === "/forget-password" ||
     pathname.startsWith("/admin")
 

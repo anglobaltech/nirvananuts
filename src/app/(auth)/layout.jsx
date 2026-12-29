@@ -1,12 +1,14 @@
-"use client"
+import AuthLayoutClient from "./AuthLayoutClient";
 
-import AuthContextProvider from "../../../contexts/AuthContext"
+export const metadata = {
+  title: "Account Sign In & Access | Nirvana Nuts",
+  description: "Sign in, create an account, or recover your Nirvana Nuts password.",
+  robots: {
+    index: false,
+    follow: false,
+  },
+};
 
 export default function Layout({ children }) {
-
-  return (
-    <AuthContextProvider>
-      {children}
-    </AuthContextProvider>
-  )
+  return <AuthLayoutClient>{children}</AuthLayoutClient>;
 }
