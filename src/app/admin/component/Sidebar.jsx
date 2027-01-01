@@ -73,7 +73,7 @@ const Sidebar = () => {
   return (
     <>
       {/* Mobile Top Bar */}
-      <div className="lg:hidden fixed top-0 inset-x-0 h-14 z-40 bg-[#FFFFFF]/95 backdrop-blur-md border-b border-[#E8D9C7] px-4 flex items-center justify-between">
+      <div className="xl:hidden fixed top-0 inset-x-0 h-14 z-40 bg-[#FFFFFF]/95 backdrop-blur-md border-b border-[#E8D9C7] px-4 flex items-center justify-between">
         <div className="flex items-center gap-2.5">
           <Image
             src="/nirvana-logo.avif"
@@ -100,13 +100,13 @@ const Sidebar = () => {
       {open && (
         <div
           onClick={() => setOpen(false)}
-          className="fixed inset-0 bg-[#2D1B16]/40 backdrop-blur-xs z-40 lg:hidden transition-opacity"
+          className="fixed inset-0 bg-[#2D1B16]/40 backdrop-blur-xs z-40 xl:hidden transition-opacity"
         />
       )}
 
       {/* Sidebar Rail */}
       <aside
-        className={`fixed top-0 left-0 z-50 h-screen w-64 text-[#FFF8EF] flex flex-col border-r border-[#F6BD35]/15 transform transition-transform duration-300 ease-in-out lg:translate-x-0 ${
+        className={`fixed top-0 left-0 z-50 h-screen w-56 text-[#FFF8EF] flex flex-col border-r border-[#F6BD35]/15 transform transition-transform duration-300 ease-in-out xl:translate-x-0 ${
           open ? "translate-x-0" : "-translate-x-full"
         }`}
         style={{
@@ -114,7 +114,7 @@ const Sidebar = () => {
         }}
       >
         {/* Brand Header */}
-        <div className="relative px-5 pt-6 pb-5 border-b border-[#FFF8EF]/10 flex items-center justify-between">
+        <div className="relative px-4 pt-4 pb-3.5 border-b border-[#FFF8EF]/10 flex items-center justify-between">
           <Link
             href="/admin"
             onClick={() => setOpen(false)}
@@ -142,14 +142,14 @@ const Sidebar = () => {
           <button
             onClick={() => setOpen(false)}
             aria-label="Close navigation menu"
-            className="lg:hidden text-[#EBD9C6] hover:text-[#FFFFFF] p-1.5 rounded-lg"
+            className="xl:hidden text-[#EBD9C6] hover:text-[#FFFFFF] p-1.5 rounded-lg"
           >
             <X size={18} />
           </button>
         </div>
 
         {/* Navigation Links */}
-        <nav className="flex-1 px-3.5 py-5 space-y-1.5 overflow-y-auto">
+        <nav className="flex-1 px-2.5 py-3.5 space-y-1 overflow-y-auto">
           <p className="px-3 pb-1 text-[10px] font-bold uppercase tracking-[0.18em] text-[#EBD9C6]/50">
             Management
           </p>
@@ -162,7 +162,7 @@ const Sidebar = () => {
                   <Link
                     href={item.link}
                     onClick={() => setOpen(false)}
-                    className={`group flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[13.5px] font-semibold transition-all duration-200 ${
+                    className={`group flex items-center gap-2.5 px-3 py-2 rounded-xl text-[13px] font-semibold transition-all duration-200 ${
                       active
                         ? "bg-[#B94720] text-[#FFFFFF] shadow-[0_6px_16px_rgba(185,71,32,0.3)]"
                         : "text-[#EBD9C6]/85 hover:bg-[#FFFFFF]/8 hover:text-[#FFFFFF]"
@@ -187,20 +187,20 @@ const Sidebar = () => {
         </nav>
 
         {/* Footer Actions */}
-        <div className="p-3.5 border-t border-[#FFF8EF]/10 space-y-2">
+        <div className="p-3 border-t border-[#FFF8EF]/10 space-y-1.5">
           <Link
             href="/"
-            className="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-[#FFFFFF]/6 hover:bg-[#FFFFFF]/12 text-[12.5px] font-semibold text-[#EBD9C6] hover:text-[#FFFFFF] transition-colors"
+            className="flex items-center justify-between px-3 py-2 rounded-xl bg-[#FFFFFF]/6 hover:bg-[#FFFFFF]/12 text-[12px] font-semibold text-[#EBD9C6] hover:text-[#FFFFFF] transition-colors"
           >
             <span>View Storefront</span>
-            <ExternalLink size={14} className="text-[#F6BD35]" />
+            <ExternalLink size={13} className="text-[#F6BD35]" />
           </Link>
 
           <button
             onClick={handleLogout}
-            className="flex items-center justify-center gap-2 w-full px-3.5 py-2.5 rounded-xl bg-[#DC2626]/15 hover:bg-[#DC2626] border border-[#EF4444]/30 hover:border-[#DC2626] text-[#FCA5A5] hover:text-[#FFFFFF] text-[12.5px] font-semibold transition-all cursor-pointer"
+            className="flex items-center justify-center gap-2 w-full px-3 py-2 rounded-xl bg-[#DC2626]/15 hover:bg-[#DC2626] border border-[#EF4444]/30 hover:border-[#DC2626] text-[#FCA5A5] hover:text-[#FFFFFF] text-[12px] font-semibold transition-all cursor-pointer"
           >
-            <LogOut size={15} strokeWidth={2} />
+            <LogOut size={14} strokeWidth={2} />
             <span>Sign Out</span>
           </button>
         </div>

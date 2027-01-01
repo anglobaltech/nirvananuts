@@ -12,10 +12,6 @@ import {
   getDoc,
   setDoc,
   serverTimestamp,
-  collection,
-  query,
-  where,
-  getDocs,
 } from "firebase/firestore";
 import { useRouter } from "next/navigation";
 import { useAuth } from "../../../../contexts/AuthContext";
@@ -60,21 +56,7 @@ export default function Page() {
       } else if (error.code === "auth/wrong-password") {
         toast.error("Incorrect password");
       } else if (error.code === "auth/invalid-credential") {
-        try {
-          const cleanEmail = email.trim().toLowerCase();
-          const q = query(
-            collection(db, "users"),
-            where("email", "==", cleanEmail)
-          );
-          const querySnapshot = await getDocs(q);
-          if (querySnapshot.empty) {
-            toast.error("Invalid email or password. Please check your credentials.");
-          } else {
-            toast.error("Incorrect password");
-          }
-        } catch {
-          toast.error("Invalid email or password.");
-        }
+        toast.error("Invalid email or password. Please check your credentials.");
       } else {
         toast.error(error?.message || "Login failed");
       }

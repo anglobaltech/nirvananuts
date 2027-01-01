@@ -1,8 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { db } from "@/lib/firebase";
-import { collection, query, where, getDocs } from "firebase/firestore";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import Image from "next/image";
@@ -16,51 +14,29 @@ export default function ForgotPasswordPage() {
   const [newPassword, setNewPassword] = useState("");
   const [showPass, setShowPass] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [userId, setUserId] = useState(null);
-  const [generatedOtp, setGeneratedOtp] = useState(null);
+  const [resetToken, setResetToken] = useState("");
 
   const handleSendOTP = async (e) => {
     e.preventDefault();
-    if (!email) {
+    const cleanEmail = email.trim().toLowerCase();
+    if (!cleanEmail) {
       toast.error("Please enter your email");
       return;
     }
 
     try {
       setLoading(true);
-      const q = query(collection(db, "users"), where("email", "==", email.trim()));
-      const querySnapshot = await getDocs(q);
-
-      if (querySnapshot.empty) {
-        toast.error("No account found with this email");
-        setLoading(false);
-        return;
-      }
-
-      const userDoc = querySnapshot.docs[0];
-      setUserId(userDoc.id);
-
-      const code = Math.floor(100000 + Math.random() * 900000).toString();
-      setGeneratedOtp(code);
-
-      const emailRes = await fetch("/api/send-email", {
+      const res = await fetch("/api/auth/send-reset-otp", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          to: email.trim(),
-          subject: "Your Password Reset OTP",
-          html: `
-            <div style="font-family: Arial, sans-serif; text-align: center; padding: 20px;">
-              <h2 style="color: #8B5E3C;">Password Reset Request</h2>
-              <p>Your One-Time Password (OTP) for resetting your Nirvana Nuts account is:</p>
-              <h1 style="font-size: 32px; letter-spacing: 5px; color: #2D1B0D; background: #F4EDE4; padding: 10px; border-radius: 8px; display: inline-block;">${code}</h1>
-              <p style="color: #666; margin-top: 20px;">If you did not request this, please ignore this email.</p>
-            </div>
-          `,
-        }),
+        body: JSON.stringify({ email: cleanEmail }),
       });
 
-      if (!emailRes.ok) throw new Error("Failed to send email");
+      const data = await res.json();
+      if (!res.ok) {
+        toast.error(data.error || "Failed to send OTP");
+        return;
+      }
 
       toast.success("OTP sent to your email!");
       setStep(2);
@@ -72,13 +48,37 @@ export default function ForgotPasswordPage() {
     }
   };
 
-  const handleVerifyOTP = (e) => {
+  const handleVerifyOTP = async (e) => {
     e.preventDefault();
-    if (otp === generatedOtp) {
+    const cleanEmail = email.trim().toLowerCase();
+    const cleanOtp = otp.trim();
+    if (!cleanOtp) {
+      toast.error("Please enter the OTP");
+      return;
+    }
+
+    try {
+      setLoading(true);
+      const res = await fetch("/api/auth/verify-reset-otp", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: cleanEmail, otp: cleanOtp }),
+      });
+
+      const data = await res.json();
+      if (!res.ok || !data.resetToken) {
+        toast.error(data.error || "Invalid OTP. Please try again.");
+        return;
+      }
+
+      setResetToken(data.resetToken);
       toast.success("OTP Verified!");
       setStep(3);
-    } else {
-      toast.error("Invalid OTP. Please try again.");
+    } catch (error) {
+      console.error(error);
+      toast.error("Failed to verify OTP");
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -88,6 +88,11 @@ export default function ForgotPasswordPage() {
       toast.error("Password must be at least 6 characters");
       return;
     }
+    if (!resetToken) {
+      toast.error("Verification expired. Please restart OTP verification.");
+      setStep(1);
+      return;
+    }
 
     try {
       setLoading(true);
@@ -95,7 +100,11 @@ export default function ForgotPasswordPage() {
       const res = await fetch("/api/auth/reset-password", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: email.trim(), newPassword }),
+        body: JSON.stringify({
+          email: email.trim().toLowerCase(),
+          resetToken,
+          newPassword,
+        }),
       });
 
       const data = await res.json();

@@ -12,6 +12,7 @@ import { useEffect, useState, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { auth } from "@/lib/firebase";
 import { toast } from "react-toastify";
+import { hasProductStock } from "@/lib/storefrontCatalog";
 
 export default function ProductCard({ product }) {
   if (!product) return null;
@@ -54,10 +55,7 @@ export default function ProductCard({ product }) {
     setSelectedWeight(weightVariants[0]);
   }, [weightVariants]);
 
-  const isOutOfStock =
-    !product?.inStock ||
-    (Array.isArray(product?.variants) &&
-      product.variants.every((v) => Number(v.stock) <= 0));
+  const isOutOfStock = !hasProductStock(product, selectedWeight);
 
   const basePrice = Number(selectedWeight?.price || 0);
 

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { auth, db } from "@/lib/firebase";
 import { createUserWithEmailAndPassword } from "firebase/auth";
-import { doc, setDoc } from "firebase/firestore";
+import { doc, setDoc, serverTimestamp } from "firebase/firestore";
 import { useRouter } from "next/navigation";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
@@ -62,11 +62,12 @@ export default function Signup() {
       const code = Math.floor(100000 + Math.random() * 900000).toString();
       setGeneratedOtp(code);
 
+      const cleanEmail = email.trim().toLowerCase();
       const emailRes = await fetch("/api/send-email", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          to: email.trim(),
+          to: cleanEmail,
           subject: "Verify Your Account - Nirvana Nuts",
           html: `
             <div style="font-family: Arial, sans-serif; text-align: center; padding: 20px;">
@@ -103,20 +104,22 @@ export default function Signup() {
     setLoading(true);
 
     try {
+      const cleanEmail = email.trim().toLowerCase();
       const userCredential = await createUserWithEmailAndPassword(
         auth,
-        email.trim(),
+        cleanEmail,
         password
       );
 
       const user = userCredential.user;
 
       await setDoc(doc(db, "users", user.uid), {
-        fullName,
+        uid: user.uid,
+        fullName: fullName.trim(),
         mobile,
-        email: user.email,
+        email: cleanEmail,
         role: "customer",
-        createdAt: new Date(),
+        createdAt: serverTimestamp(),
       });
 
       try {

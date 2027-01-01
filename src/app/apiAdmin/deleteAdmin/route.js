@@ -1,37 +1,19 @@
-import { adminAuth, adminDb } from "@/lib/firebaseAdmin";
 import { NextResponse } from "next/server";
+import { verifyAdminRequest } from "@/lib/verifyAdminRequest";
 
 export async function POST(req) {
   try {
-    if (!adminAuth || !adminDb) {
-      return NextResponse.json(
-        { error: "Firebase Admin SDK is not configured on the server." },
-        { status: 500 }
-      );
-    }
+    const authResult = await verifyAdminRequest(req);
+    if (authResult.errorResponse) return authResult.errorResponse;
 
-    const authHeader = req.headers.get("authorization") || "";
-    const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : null;
-    if (!token) {
-      return NextResponse.json({ error: "Unauthorized request" }, { status: 401 });
-    }
-
-    const decoded = await adminAuth.verifyIdToken(token);
-    const callerSnap = await adminDb.collection("users").doc(decoded.uid).get();
-    if (!callerSnap.exists || callerSnap.data()?.role !== "admin") {
-      return NextResponse.json({ error: "Admin access required" }, { status: 403 });
-    }
-
+    const { uid: callerUid, adminAuth, adminDb } = authResult;
     const { uid } = await req.json();
 
     if (!uid) {
-      return NextResponse.json(
-        { error: "UID missing" },
-        { status: 400 }
-      );
+      return NextResponse.json({ error: "UID missing" }, { status: 400 });
     }
 
-    if (uid === decoded.uid) {
+    if (uid === callerUid) {
       return NextResponse.json(
         { error: "Cannot delete your own admin account while signed in." },
         { status: 400 }
@@ -41,8 +23,10 @@ export async function POST(req) {
     try {
       await adminAuth.getUser(uid);
       await adminAuth.deleteUser(uid);
-    } catch {
-      // User not found in Auth, continue deleting Firestore record
+    } catch (err) {
+      if (err?.code !== "auth/user-not-found") {
+        throw err;
+      }
     }
 
     await adminDb.collection("users").doc(uid).delete();
@@ -53,9 +37,8 @@ export async function POST(req) {
     });
   } catch (error) {
     console.error("DELETE ADMIN ERROR:", error);
-
     return NextResponse.json(
-      { error: error.message || "Failed to delete admin" },
+      { error: error?.message || "Failed to delete admin" },
       { status: 500 }
     );
   }

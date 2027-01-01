@@ -140,12 +140,12 @@ export default function CustomerDashboard() {
   };
 
   return (
-    <main className="min-h-screen bg-[#FFF8EF] text-[#2D1B16] font-sans py-8 sm:py-10 px-4 sm:px-6 lg:px-8">
+    <main className="min-h-screen bg-[#FAF6F0] text-[#2D1B16] font-sans py-5 lg:py-7 px-4 lg:px-6">
       <ToastContainer position="top-right" autoClose={3000} />
 
       <div className="max-w-7xl mx-auto">
         {/* Account Banner Header */}
-        <header className="bg-[#FFFFFF] border border-[#E8D9C7] rounded-[24px] p-5 sm:p-7 shadow-[0_8px_24px_rgba(45,27,22,0.04)] flex flex-col md:flex-row md:items-center justify-between gap-5 mb-7">
+        <header className="bg-[#FFFFFF] border border-[#E8D9C7] rounded-2xl p-4 lg:p-6 shadow-[0_8px_24px_rgba(45,27,22,0.04)] flex flex-col xl:flex-row xl:items-center justify-between gap-4 mb-5">
           <div className="flex items-center gap-4">
             <div className="relative shrink-0">
               {userData.photoURL ? (
@@ -202,10 +202,10 @@ export default function CustomerDashboard() {
           </div>
         </header>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
           {/* Left Column: Profile Details & Quick Navigation */}
-          <div className="lg:col-span-4 space-y-5">
-            <div className="bg-[#FFFFFF] border border-[#E8D9C7] p-5 sm:p-6 rounded-[24px] shadow-[0_8px_24px_rgba(45,27,22,0.04)]">
+          <div className="xl:col-span-4 space-y-4">
+            <div className="bg-[#FFFFFF] border border-[#E8D9C7] p-4 lg:p-5 rounded-2xl shadow-[0_8px_24px_rgba(45,27,22,0.04)]">
               <h2 className="text-[16px] font-bold text-[#2D1B16] pb-3.5 border-b border-[#F1E6D8] mb-4">
                 Profile Information
               </h2>
@@ -325,8 +325,8 @@ export default function CustomerDashboard() {
           </div>
 
           {/* Right Column: Order History */}
-          <div className="lg:col-span-8">
-            <div className="bg-[#FFFFFF] border border-[#E8D9C7] p-5 sm:p-7 rounded-[24px] shadow-[0_8px_24px_rgba(45,27,22,0.04)]">
+          <div className="xl:col-span-8">
+            <div className="bg-[#FFFFFF] border border-[#E8D9C7] p-4 lg:p-6 rounded-2xl shadow-[0_8px_24px_rgba(45,27,22,0.04)]">
               <div className="flex items-center justify-between gap-4 pb-4 border-b border-[#F1E6D8] mb-5">
                 <div>
                   <h2 className="text-[20px] sm:text-[22px] font-bold text-[#2D1B16] tracking-tight">

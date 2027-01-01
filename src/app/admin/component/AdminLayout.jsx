@@ -8,7 +8,7 @@ const AdminLayout = ({ children }) => {
     <main className="min-h-screen w-full bg-[#FAF6F0] text-[#2D1B16] flex">
       <Sidebar />
 
-      <section className="w-full min-h-screen lg:pl-64 pt-14 lg:pt-0">
+      <section className="flex-1 min-w-0 min-h-screen xl:pl-56 pt-14 xl:pt-0">
         {children}
       </section>
     </main>

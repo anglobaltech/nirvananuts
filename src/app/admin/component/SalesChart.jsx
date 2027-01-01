@@ -12,22 +12,22 @@ import {
 
 export default function SalesChart({ data = [] }) {
   return (
-    <div className="bg-[#FFFFFF] border border-[#E8D9C7] p-5 sm:p-7 rounded-[24px] shadow-[0_8px_24px_rgba(45,27,22,0.04)]">
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 pb-4 border-b border-[#F1E6D8] gap-3">
+    <div className="bg-[#FFFFFF] border border-[#E8D9C7] p-4 lg:p-5 rounded-2xl shadow-[0_6px_18px_rgba(45,27,22,0.04)]">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-3.5 pb-3 border-b border-[#F1E6D8] gap-2">
         <div>
-          <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#9A3A18]">
+          <span className="text-[10.5px] font-bold uppercase tracking-[0.16em] text-[#9A3A18]">
             Analytics
           </span>
-          <h2 className="text-[20px] sm:text-[24px] font-bold text-[#2D1B16] tracking-tight mt-0.5">
+          <h2 className="text-[17px] lg:text-[19px] font-bold text-[#2D1B16] tracking-tight mt-0.5">
             Sales Performance
           </h2>
         </div>
-        <span className="px-3 py-1 rounded-full bg-[#FAF1E6] border border-[#E5CFBA] text-[11.5px] font-semibold text-[#9A3A18]">
+        <span className="px-2.5 py-0.5 rounded-full bg-[#FAF1E6] border border-[#E5CFBA] text-[11px] font-semibold text-[#9A3A18]">
           Revenue Trend
         </span>
       </div>
 
-      <div className="h-[270px] sm:h-[340px] lg:h-[380px] w-full">
+      <div className="h-[230px] lg:h-[260px] xl:h-[290px] w-full">
         <ResponsiveContainer width="100%" height="100%">
           <LineChart data={data.length ? data : [{ name: "No Data", sales: 0 }]}>
             <defs>

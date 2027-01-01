@@ -36,6 +36,7 @@ import {
   subscribeWishlist,
 } from "@/customerService/wishlistService";
 import { addItemToCart } from "@/customerService/cartService";
+import { hasProductStock } from "@/lib/storefrontCatalog";
 import { auth, db } from "@/lib/firebase";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
@@ -342,8 +343,10 @@ export default function PlainMakhanaPage() {
     setOpenIndex(openIndex === index ? null : index);
   };
 
+  const isProductInStock = hasProductStock(product, selectedVariant);
+
   const handleAction = async (type) => {
-    if (!product?.inStock) return;
+    if (!isProductInStock) return;
 
     try {
       const item = {
@@ -788,7 +791,7 @@ export default function PlainMakhanaPage() {
                       </button>
                     </div>
 
-                    {!product?.inStock ? (
+                    {!isProductInStock ? (
                       <button
                         type="button"
                         disabled
